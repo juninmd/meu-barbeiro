@@ -143,13 +143,22 @@ describe('MercadoPagoClient', () => {
 
   it('accepts only authentic Mercado Pago webhook signatures', () => {
     const secret = 'webhook-secret'
-    const manifest = 'id:payment-1;request-id:request-1;ts:1704908010;'
+    const ts = Math.floor(Date.now() / 1000)
+    const manifest = `id:payment-1;request-id:request-1;ts:${ts};`
     const digest = createHmac('sha256', secret).update(manifest).digest('hex')
-    const signature = `ts=1704908010,v1=${digest}`
+    const signature = `ts=${ts},v1=${digest}`
 
     assert.equal(verifyMercadoPagoSignature({ signature, requestId: 'request-1', dataId: 'payment-1', secret }), true)
     assert.equal(verifyMercadoPagoSignature({ signature, requestId: 'request-1', dataId: 'tampered', secret }), false)
     assert.equal(verifyMercadoPagoSignature({ signature: 'invalid', requestId: 'request-1', dataId: 'payment-1', secret }), false)
+
+    const staleTs = ts - 6 * 60
+    const staleManifest = `id:payment-1;request-id:request-1;ts:${staleTs};`
+    const staleDigest = createHmac('sha256', secret).update(staleManifest).digest('hex')
+    assert.equal(
+      verifyMercadoPagoSignature({ signature: `ts=${staleTs},v1=${staleDigest}`, requestId: 'request-1', dataId: 'payment-1', secret }),
+      false,
+    )
   })
 
   it('keeps platform and customer subscription webhooks isolated', () => {

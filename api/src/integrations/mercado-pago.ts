@@ -26,6 +26,11 @@ export function verifyMercadoPagoSignature(input: {
   const received = parts.v1
   if (!timestamp || !received || !/^[a-f\d]{64}$/i.test(received)) return false
 
+  // Reject a captured signature after 5 minutes; otherwise a replay is valid forever.
+  const tsNumber = Number(timestamp)
+  const tsMs = tsNumber > 1e12 ? tsNumber : tsNumber * 1000
+  if (!Number.isFinite(tsMs) || Math.abs(Date.now() - tsMs) > 5 * 60_000) return false
+
   const manifest = `id:${input.dataId.toLowerCase()};request-id:${input.requestId};ts:${timestamp};`
   const expected = createHmac('sha256', input.secret).update(manifest).digest('hex')
   return timingSafeEqual(Buffer.from(received, 'hex'), Buffer.from(expected, 'hex'))

@@ -33,7 +33,7 @@ router.get('/', async (req, res) => {
         some: { barbershopId: req.barbershop!.id, role: { in: ['OWNER', 'ADMIN', 'BARBER'] } },
       },
     },
-    select: { id: true, name: true, email: true, role: true },
+    select: { id: true, name: true, role: true },
     orderBy: { name: 'asc' },
   })
   const barbers = users.map((user) => ({ ...user, specialty: 'Cortes e barba' }))
