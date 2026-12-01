@@ -507,7 +507,7 @@ router.post('/', async (req, res) => {
     } catch (error) {
       await prisma.appointment.update({
         where: { id: appointment.id },
-        data: { paymentStatus: 'REJECTED' },
+        data: { paymentStatus: 'REJECTED', status: 'CANCELLED' },
       })
       throw error
     }
