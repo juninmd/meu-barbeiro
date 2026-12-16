@@ -1,1 +1,0 @@
-import{j as r,aK as m,f as n}from"./index-DD3IODTG.js";function t({className:e,tone:a="neutral",...s}){return r.jsxDEV(m,{tone:a,className:n("badge",e),...s},void 0,!1,{fileName:"/home/claude/meu-barbeiro/web/src/components/ui/Badge.tsx",lineNumber:9,columnNumber:10},this)}export{t as B};

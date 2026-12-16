@@ -81,87 +81,87 @@ define(['./workbox-7e5eb42b'], (function (workbox) { 'use strict';
     "revision": "402b66900e731ca748771b6fc5e7a068"
   }, {
     "url": "index.html",
-    "revision": "f1d62a3ae596a542537258892a4c70f3"
+    "revision": "bba71fbfd3769abdddfed3a0b3e1ed01"
   }, {
-    "url": "assets/zod-BqU08BUx.js",
+    "url": "assets/zod-CBtjeNcT.js",
     "revision": null
   }, {
-    "url": "assets/x-Pn5RRzD0.js",
+    "url": "assets/x-N6HtecFd.js",
     "revision": null
   }, {
-    "url": "assets/trending-up-wLs17w9w.js",
+    "url": "assets/trending-up-BoP7YxSV.js",
     "revision": null
   }, {
-    "url": "assets/package-open-3wAGTy8H.js",
+    "url": "assets/package-open-eqMlk1Tt.js",
     "revision": null
   }, {
-    "url": "assets/map-pin-CifcqefK.js",
+    "url": "assets/map-pin-ltPqShzY.js",
     "revision": null
   }, {
-    "url": "assets/index-DD3IODTG.js",
+    "url": "assets/index-DFo_aRli.css",
     "revision": null
   }, {
-    "url": "assets/index-CXsUhzS4.css",
+    "url": "assets/index-CNbJP7b2.js",
     "revision": null
   }, {
-    "url": "assets/format-BIHXA6nU.js",
+    "url": "assets/format-BrVx52yi.js",
     "revision": null
   }, {
     "url": "assets/confetti.module-5PKC4vm3.js",
     "revision": null
   }, {
-    "url": "assets/check-bGgVCmpp.js",
+    "url": "assets/check-Cy8NBrw8.js",
     "revision": null
   }, {
-    "url": "assets/badge-check-DIcwYiR7.js",
+    "url": "assets/badge-check-B2HS269m.js",
     "revision": null
   }, {
-    "url": "assets/Stars-BgwqaBLo.js",
+    "url": "assets/Stars-6TBBTmd8.js",
     "revision": null
   }, {
-    "url": "assets/PublicShop-WPGB1VBg.js",
+    "url": "assets/PublicShop-DriCdsBX.js",
     "revision": null
   }, {
-    "url": "assets/PricingPage-y7seprBh.js",
+    "url": "assets/PricingPage-DZ0U5NAB.js",
     "revision": null
   }, {
-    "url": "assets/LegalPage-C4eGvcEo.js",
+    "url": "assets/LegalPage-VzYAuBYM.js",
     "revision": null
   }, {
-    "url": "assets/InvitationPage-BCsUJW7s.js",
+    "url": "assets/InvitationPage-MmWhg6cw.js",
     "revision": null
   }, {
-    "url": "assets/EstablishmentOnboarding-FRTr9K3w.js",
+    "url": "assets/EstablishmentOnboarding-iRoPwZBy.js",
     "revision": null
   }, {
-    "url": "assets/DesignSystemPage-C4sbVxxk.js",
+    "url": "assets/DesignSystemPage-BIOJo64p.js",
     "revision": null
   }, {
-    "url": "assets/ConfirmDialog-D_ZPAbHz.js",
+    "url": "assets/ConfirmDialog-JXfZ4pMi.js",
     "revision": null
   }, {
-    "url": "assets/ClientDashboard-xzmZVW9P.js",
+    "url": "assets/ClientDashboard-CHgnks98.js",
     "revision": null
   }, {
-    "url": "assets/Choice-udsS7jcf.js",
+    "url": "assets/Choice-DJiF_wzf.js",
     "revision": null
   }, {
-    "url": "assets/Card-BI9hYbjC.js",
+    "url": "assets/Card-DoOdCbkI.js",
     "revision": null
   }, {
-    "url": "assets/Calendar-B-nk71QE.js",
+    "url": "assets/Calendar-BB6jk_w4.js",
     "revision": null
   }, {
-    "url": "assets/BarberDashboard-Cdch4yG2.js",
+    "url": "assets/BarberDashboard-L3eCQlun.js",
     "revision": null
   }, {
-    "url": "assets/Badge-DDfuL-vF.js",
+    "url": "assets/Badge-KmLakULz.js",
     "revision": null
   }, {
-    "url": "assets/AdminDashboard-BQ5f1fNE.js",
+    "url": "assets/AdminDashboard-CKo9FDS0.js",
     "revision": null
   }, {
-    "url": "assets/AccountPage-Df9wMZqo.js",
+    "url": "assets/AccountPage-BSi9bl_-.js",
     "revision": null
   }, {
     "url": "apple-touch-icon.png",
