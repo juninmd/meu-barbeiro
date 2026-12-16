@@ -84,7 +84,7 @@ export function AppointmentCalendar({ barbershop, refreshKey }: AppointmentCalen
     <section className={cardStyles} aria-labelledby="calendar-title">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="mb-1 flex items-center gap-2 text-[.72rem] font-extrabold tracking-[.18em] text-brand-deep uppercase"><CalendarDays className="size-4" aria-hidden="true" /> Visão mensal</p>
+          <p className="mb-1 flex items-center gap-2 text-xs font-semibold text-brand-deep"><CalendarDays className="size-4" aria-hidden="true" /> Visão mensal</p>
           <h2 id="calendar-title" className="font-serif text-2xl font-medium tracking-tight">Calendário da agenda</h2>
         </div>
         <div className="flex w-full items-center justify-between gap-3 sm:w-auto" role="group" aria-label="Navegação entre meses">
@@ -98,7 +98,7 @@ export function AppointmentCalendar({ barbershop, refreshKey }: AppointmentCalen
       {error && <div className="flex items-center justify-between gap-3 rounded-xl border border-danger-line bg-danger-soft p-4 text-danger-ink" role="alert"><p className="text-sm">{error}</p><button className={buttonStyles({ variant: 'ghost', size: 'sm' })} type="button" onClick={() => setRequestRevision((revision) => revision + 1)}>Tentar novamente</button></div>}
       {calendar && !loading && (
         <>
-          <div className="hidden grid-cols-7 md:grid" aria-hidden="true">{['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => <span key={day} className="p-2 text-center text-[.65rem] font-extrabold tracking-wider text-muted uppercase">{day}</span>)}</div>
+          <div className="hidden grid-cols-7 md:grid" aria-hidden="true">{['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => <span key={day} className="p-2 text-center text-xs font-semibold text-muted">{day}</span>)}</div>
           <div className="hidden grid-cols-7 gap-1.5 md:grid" role="group" aria-label={`Agenda de ${month}`}>
             {Array.from({ length: firstWeekday }, (_, index) => <span className="min-h-32" key={`spacer-${index}`} />)}
             {calendar.days.map((day) => (
@@ -150,14 +150,14 @@ function CalendarDayButton({ day, selected, today, mobile = false, onClick, onKe
     >
       <span className="sr-only">{label}</span>
       <span className="flex items-center justify-between gap-1.5" aria-hidden="true">
-        <small className="text-[.65rem] text-muted capitalize">{mobile ? weekdayFormatter.format(dateAtNoon(day.date)) : ''}</small>
+        <small className="text-xs text-muted capitalize">{mobile ? weekdayFormatter.format(dateAtNoon(day.date)) : ''}</small>
         <strong className="font-serif text-lg font-medium">{Number(day.date.slice(-2))}</strong>
-        <em className="min-w-5 rounded-full bg-brand p-0.5 text-center font-mono text-[.6rem] font-semibold text-on-brand not-italic">{day.appointments.length}</em>
+        <em className="min-w-5 rounded-full bg-brand p-0.5 text-center font-mono text-xs font-semibold text-on-brand not-italic">{day.appointments.length}</em>
       </span>
-      {!day.open && <span className="truncate text-[.65rem] text-muted" aria-hidden="true">{day.reason}</span>}
-      {day.absences.slice(0, 1).map((absence) => <span className="truncate text-[.68rem] font-bold text-danger-ink" key={absence.id}>{absence.barberName ? `${absence.barberName}: ` : ''}{absence.reason}</span>)}
-      {summary.map((appointment) => <span className="truncate rounded-lg bg-field p-1 text-[.65rem]" key={appointment.id}>{appointment.time} · {appointment.user.name}</span>)}
-      {day.appointments.length > 2 && <span className="truncate text-[.65rem] text-muted">+ {day.appointments.length - 2} atendimento(s)</span>}
+      {!day.open && <span className="truncate text-xs text-muted" aria-hidden="true">{day.reason}</span>}
+      {day.absences.slice(0, 1).map((absence) => <span className="truncate text-xs font-bold text-danger-ink" key={absence.id}>{absence.barberName ? `${absence.barberName}: ` : ''}{absence.reason}</span>)}
+      {summary.map((appointment) => <span className="truncate rounded-lg bg-field p-1 text-xs" key={appointment.id}>{appointment.time} · {appointment.user.name}</span>)}
+      {day.appointments.length > 2 && <span className="truncate text-xs text-muted">+ {day.appointments.length - 2} atendimento(s)</span>}
     </button>
   )
 }
@@ -167,7 +167,7 @@ function DayDetails({ day, showBarber }: { day: AppointmentCalendarDay; showBarb
     <section className="mt-6 border-t border-line pt-5" aria-labelledby="calendar-detail-title">
       <div className="mb-4 flex items-center justify-between gap-4">
         <div>
-          <p className="mb-1 text-[.72rem] font-extrabold tracking-[.18em] text-brand-deep uppercase">Dia selecionado</p>
+          <p className="mb-1 text-xs font-semibold text-brand-deep">Dia selecionado</p>
           <h3 id="calendar-detail-title" className="font-serif text-xl font-medium">{dateFormatter.format(dateAtNoon(day.date))}</h3>
         </div>
         <Badge tone="warning">{day.appointments.length}</Badge>

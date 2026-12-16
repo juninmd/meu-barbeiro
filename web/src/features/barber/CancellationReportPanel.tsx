@@ -29,8 +29,8 @@ export function CancellationReportPanel() {
     <section className={cn(cardStyles, 'grid gap-5')} aria-labelledby="cancellations-title">
       <SectionHeading eyebrow="Perdas e retenção" title="Cancelamentos" id="cancellations-title" />
       <div className="grid gap-3 sm:max-w-md sm:grid-cols-2">
-        <label className="grid gap-1 text-[.66rem] font-extrabold tracking-wide text-muted uppercase">De<Input type="date" value={from} max={to} onChange={(event) => setFrom(event.target.value)} /></label>
-        <label className="grid gap-1 text-[.66rem] font-extrabold tracking-wide text-muted uppercase">Até<Input type="date" value={to} min={from} onChange={(event) => setTo(event.target.value)} /></label>
+        <label className="grid gap-1 text-xs font-semibold text-muted">De<Input type="date" value={from} max={to} onChange={(event) => setFrom(event.target.value)} /></label>
+        <label className="grid gap-1 text-xs font-semibold text-muted">Até<Input type="date" value={to} min={from} onChange={(event) => setTo(event.target.value)} /></label>
       </div>
       {message && <Notice tone="danger" role="alert">{message}</Notice>}
       {report && (

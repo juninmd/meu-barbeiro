@@ -31,7 +31,7 @@ export function AppointmentSlots({ availability, error, loading, selected, brows
       <div className="grid gap-4" aria-label="Horários disponíveis">
         {periods.map((period) => period.slots.length > 0 && (
           <section className="animate-fade-up" aria-labelledby={`slot-period-${period.key}`} key={period.key}>
-            <h4 id={`slot-period-${period.key}`} className="mb-2 font-mono text-[.66rem] font-semibold tracking-[.12em] text-muted uppercase">{period.label}</h4>
+            <h4 id={`slot-period-${period.key}`} className="mb-2 text-xs font-semibold text-muted">{period.label}</h4>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]">
               {period.slots.map((slot) => {
                 const active = selected === slot.scheduledAt
@@ -48,7 +48,7 @@ export function AppointmentSlots({ availability, error, loading, selected, brows
                     type="button"
                   >
                     {slot.label}
-                    {slot.barbers && <small className="text-[.6rem] font-semibold">{slot.barbers.map((barber) => barber.name).join(' ou ')}</small>}
+                    {slot.barbers && <small className="text-xs font-semibold">{slot.barbers.map((barber) => barber.name).join(' ou ')}</small>}
                   </button>
                 )
               })}

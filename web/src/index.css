@@ -72,6 +72,13 @@
   --color-info-600: #2f5fbf;
   --color-danger-solid: #cc2338;
 
+  /* Escala de texto: o menor corpo é 13px (rótulos, legendas, abas do celular). Rótulos em
+   * caixa normal, sem caixa-alta espaçada: leem melhor e não "gritam" no painel. */
+  --text-xs: .8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: .875rem;
+  --text-sm--line-height: 1.25rem;
+
   --radius-md: .875rem;
   --radius-lg: 1.25rem;
   --radius-xl: 1.75rem;

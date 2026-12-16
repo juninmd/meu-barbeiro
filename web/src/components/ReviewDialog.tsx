@@ -38,7 +38,7 @@ export function ReviewDialog({ appointment, onClose, onSubmitted }: Props) {
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose() }}>
       <DialogContent>
-        <p className="mb-2 text-[.72rem] font-extrabold tracking-[.16em] text-brand-deep uppercase">Pesquisa de satisfação</p>
+        <p className="mb-2 text-xs font-semibold text-brand-deep">Pesquisa de satisfação</p>
         <DialogTitle className="mb-1 font-serif text-3xl leading-tight font-medium tracking-tight">Como foi seu atendimento?</DialogTitle>
         <DialogDescription className="mb-4 text-muted">{appointment.service.name} com {appointment.barber.name}</DialogDescription>
         <form className="grid gap-4" onSubmit={submit} noValidate>

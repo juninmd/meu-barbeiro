@@ -24,7 +24,8 @@ tipografia, botões, campos, feedback, superfícies e calendário renderizados c
 | Estados | `success`, `danger`, `info` (`-50`/`-600`) | badges, erros, confirmações |
 | Raio | `rounded-xl` (controles) · `rounded-2xl` (cartões) · `rounded-3xl` (diálogos) | |
 | Sombra | `shadow-xs/sm/md/lg/glow` | elevação em camadas |
-| Tipografia | `font-serif` (Bricolage Grotesque, condensada e pesada) · `font-sans` (Geist) · `font-mono` (Geist Mono) | títulos · interface · horários, preços e rótulos |
+| Tipografia | `font-serif` (Bricolage Grotesque, condensada e pesada) · `font-sans` (Geist) · `font-mono` (Geist Mono) | títulos · interface e rótulos · horários e preços |
+| Escala de texto | `text-xs` 13px · `text-sm` 14px · `text-base` 16px; nada abaixo de 13px | rótulos em caixa normal, sem caixa-alta espaçada |
 | Movimento | `--ease-out-quint`, `--ease-spring`, `animate-fade-up`, `animate-pop`, `.live-dot`, `tw-animate-css` | entradas, conquistas e estado ao vivo. Cartões com barra fixa dentro usam só opacidade (transform criaria bloco de contenção) |
 
 ## Componentes (`web/src/components/ui`)

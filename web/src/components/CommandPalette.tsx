@@ -53,7 +53,7 @@ export function CommandPalette({ links, actions = [], onLogout }: { links: Palet
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-line bg-surface px-3.5 text-[.82rem] text-muted shadow-sm transition hover:-translate-y-px hover:border-brand hover:text-ink focus-visible:ring-4 focus-visible:ring-brand/40 focus-visible:outline-none min-[900px]:min-w-60 max-sm:size-11 max-sm:justify-center max-sm:px-0"
+        className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-line bg-surface px-3.5 text-sm text-muted shadow-sm transition hover:-translate-y-px hover:border-brand hover:text-ink focus-visible:ring-4 focus-visible:ring-brand/40 focus-visible:outline-none min-[900px]:min-w-60 max-sm:size-11 max-sm:justify-center max-sm:px-0"
       >
         <Search className="size-4" aria-hidden="true" />
         <span className="flex-1 text-left max-sm:sr-only">Buscar<span className="sr-only"> comandos</span>{actions.length > 0 && <span className="max-[899px]:hidden" aria-hidden="true"> ou executar.</span>}</span>

@@ -140,7 +140,7 @@ export function AdminDashboard() {
                 {filters.map(([value, label]) => (
                   <button
                     type="button" key={label} aria-pressed={filter === value} onClick={() => setFilter(value)}
-                    className="min-h-10 shrink-0 rounded-[9px] px-3.5 text-[.8rem] font-bold whitespace-nowrap text-muted transition aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm"
+                    className="min-h-10 shrink-0 rounded-[9px] px-3.5 text-xs font-bold whitespace-nowrap text-muted transition aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm"
                   >{label}</button>
                 ))}
               </div>
@@ -186,7 +186,7 @@ function Stat({ icon, value, label, alert }: { icon: React.ReactNode; value: num
     <article className={cn('grid animate-fade-up gap-1 rounded-[1.4rem] border border-line bg-surface p-4 shadow-card transition duration-300 hover:-translate-y-1 sm:p-5', alert && 'border-warn/40 bg-warn-soft')}>
       <span className={cn('mb-2 grid size-10 place-items-center rounded-xl bg-tint text-brand-deep [&_svg]:size-5', alert && 'bg-warn/15 text-warn')} aria-hidden="true">{icon}</span>
       <strong className="font-serif text-[2.6rem] leading-none font-medium tabular-nums">{value}</strong>
-      <span className="font-mono text-[.66rem] font-semibold tracking-[.1em] text-muted uppercase">{label}</span>
+      <span className="text-xs font-semibold text-muted">{label}</span>
     </article>
   )
 }

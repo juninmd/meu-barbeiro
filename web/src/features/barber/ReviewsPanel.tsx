@@ -23,7 +23,7 @@ export function ReviewsPanel() {
     <Card as="section" aria-labelledby="reviews-title" className="grid gap-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="mb-1 flex items-center gap-2 text-[.72rem] font-extrabold tracking-[.18em] text-brand-deep uppercase"><MessageSquareHeart className="size-4" aria-hidden="true" /> Pesquisa de satisfação</p>
+          <p className="mb-1 flex items-center gap-2 text-xs font-semibold text-brand-deep"><MessageSquareHeart className="size-4" aria-hidden="true" /> Pesquisa de satisfação</p>
           <h2 id="reviews-title" className="font-serif text-2xl font-medium tracking-tight">Avaliações dos clientes</h2>
         </div>
       </div>

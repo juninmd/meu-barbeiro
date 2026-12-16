@@ -46,7 +46,7 @@ export function Stepper({ steps, current, label }: { steps: string[]; current: n
       {steps.map((name, index) => {
         const state = current === index + 1 ? 'current' : current > index + 1 ? 'complete' : 'todo'
         return (
-          <li className={cn('flex items-center gap-2 text-[.7rem] font-extrabold after:h-1 after:flex-1 after:rounded-full after:bg-line last:after:hidden sm:text-xs', state === 'todo' ? 'text-muted' : 'text-brand-deep')} aria-current={state === 'current' ? 'step' : undefined} key={name}>
+          <li className={cn('flex items-center gap-2 text-xs font-extrabold after:h-1 after:flex-1 after:rounded-full after:bg-line last:after:hidden sm:text-xs', state === 'todo' ? 'text-muted' : 'text-brand-deep')} aria-current={state === 'current' ? 'step' : undefined} key={name}>
             <span className={cn('grid size-7 shrink-0 place-items-center rounded-full border font-mono transition duration-300', state === 'todo' ? 'border-line' : 'border-brand bg-brand text-on-brand', state === 'current' && 'scale-110 shadow-glow')}>{state === 'complete' ? <Check className="size-4" aria-hidden="true" /> : index + 1}</span>
             <span>{name}</span>
           </li>

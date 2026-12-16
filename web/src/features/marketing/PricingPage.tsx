@@ -34,7 +34,7 @@ export function PricingPage({ onStart, onBack }: PricingPageProps) {
 
       <main className="mx-auto max-w-6xl px-5 py-12">
         <header className="mb-10 max-w-3xl">
-          <p className="mb-2 text-[.72rem] font-extrabold tracking-[.16em] text-brand-deep uppercase">Preço sem surpresa</p>
+          <p className="mb-2 text-xs font-semibold text-brand-deep">Preço sem surpresa</p>
           <h1 className="mb-3 font-serif text-4xl leading-none sm:text-6xl">Planos que cabem na cadeira.</h1>
           <p className="text-muted">
             14 dias grátis em qualquer plano. Depois, mensal no cartão. No anual, dois meses grátis.
@@ -45,7 +45,7 @@ export function PricingPage({ onStart, onBack }: PricingPageProps) {
         <div className="grid gap-5 lg:grid-cols-3">
           {PLAN_CATALOG.map((plan) => (
             <Card key={plan.id} className={`relative flex flex-col gap-3 ${plan.recommended ? 'border-brand shadow-card' : ''}`}>
-              {plan.recommended && <span className="absolute -top-3 left-6 rounded-full bg-brand px-2.5 py-1 text-[.6rem] font-black tracking-[.08em] text-on-brand uppercase">Mais escolhido</span>}
+              {plan.recommended && <span className="absolute -top-3 left-6 rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-on-brand">Mais escolhido</span>}
               <h2 className="font-serif text-2xl">{plan.name}</h2>
               <p className="min-h-[2.6em] text-sm text-muted">{plan.tagline}</p>
               <strong className="font-serif text-4xl">{formatCurrency(plan.monthlyFeeCents / 100)}<small className="font-sans text-sm font-normal text-muted">/mês</small></strong>
@@ -73,7 +73,7 @@ export function PricingPage({ onStart, onBack }: PricingPageProps) {
           <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
             <table className="w-full min-w-[620px] text-sm">
               <thead>
-                <tr className="text-left text-[.62rem] tracking-[.09em] text-muted uppercase">
+                <tr className="text-left text-xs text-muted">
                   <th className="p-4">Plataforma</th><th className="p-4">Preço de entrada</th><th className="p-4">Como cobra</th><th className="p-4">Marketplace</th>
                 </tr>
               </thead>

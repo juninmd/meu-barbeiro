@@ -75,7 +75,7 @@ export function PublicShop({ onBook, onSignIn }: Props) {
       <header className="relative overflow-hidden bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--amber)_75%,transparent),transparent_62%),linear-gradient(160deg,#0c0d14,#141728)] px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-12 text-chrome-ink sm:px-10">
         <span className="barber-pole pointer-events-none absolute -top-6 -right-8 h-56 w-20 rotate-[25deg] rounded-full opacity-90 sm:right-[8%] sm:h-72 sm:w-24" aria-hidden="true" />
         <div className="mx-auto flex max-w-3xl items-center justify-between">
-          <span className="relative flex items-center gap-2 font-mono text-[.7rem] font-semibold tracking-[.14em] uppercase"><Scissors className="size-4 text-brand-light" aria-hidden="true" /> Meu Barbeiro</span>
+          <span className="relative flex items-center gap-2 text-xs font-semibold"><Scissors className="size-4 text-brand-light" aria-hidden="true" /> Meu Barbeiro</span>
           <button type="button" onClick={onSignIn} className="relative min-h-11 rounded-full border border-white/25 bg-white/5 px-4 text-sm font-semibold backdrop-blur transition hover:border-brand">Entrar</button>
         </div>
         <div className="relative mx-auto mt-8 max-w-3xl animate-fade-up">
@@ -145,7 +145,7 @@ export function PublicShop({ onBook, onSignIn }: Props) {
               const hour = barbershop.businessHours.find((item) => item.weekday === weekday)
               return (
                 <li key={weekday} className={cn('flex items-center justify-between gap-4 border-b border-line px-4 py-3 last:border-0', weekday === today && 'bg-tint font-bold')}>
-                  <span className="capitalize">{weekdayName[weekday]}{weekday === today && <span className="ml-2 font-mono text-[.66rem] font-semibold tracking-wider text-brand-deep uppercase">hoje</span>}</span>
+                  <span className="capitalize">{weekdayName[weekday]}{weekday === today && <span className="ml-2 text-xs font-semibold text-brand-deep">hoje</span>}</span>
                   <span className="text-right tabular-nums">
                     {hour?.enabled
                       ? <>{hour.opensAt}–{hour.closesAt}{hour.breakStartsAt && hour.breakEndsAt && <small className="block text-xs font-normal text-muted">almoço {hour.breakStartsAt}–{hour.breakEndsAt}</small>}</>

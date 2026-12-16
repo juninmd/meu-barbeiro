@@ -36,4 +36,4 @@ export function FormRow({ columns = 2, children }: { columns?: 2 | 3; children: 
 }
 
 /** Linha de lista com título + detalhe à esquerda e ação opcional à direita. */
-export const listRowStyles = 'flex items-center justify-between gap-2 border-b border-line py-3.5 [&>div]:grid [&>div]:gap-0.5 [&_strong]:text-[.88rem] [&_span]:text-xs [&_span]:text-muted'
+export const listRowStyles = 'flex items-center justify-between gap-2 border-b border-line py-3.5 [&>div]:grid [&>div]:gap-0.5 [&_strong]:text-sm [&_span]:text-xs [&_span]:text-muted'

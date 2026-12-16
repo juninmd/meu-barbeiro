@@ -11,7 +11,7 @@ export function Card({ as: Tag = 'div', className, ...props }: CardProps) {
 export function PageHeader({ eyebrow, title, children }: { eyebrow: string; title: string; children?: React.ReactNode }) {
   return (
     <header className="mb-8 animate-fade-up">
-      <p className="mb-3 flex items-center gap-2 font-mono text-[.68rem] font-semibold tracking-[.14em] text-muted uppercase before:h-0.5 before:w-4 before:rounded-full before:bg-pole">{eyebrow}</p>
+      <p className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted before:h-0.5 before:w-4 before:rounded-full before:bg-pole">{eyebrow}</p>
       <h1 className="mb-2 font-serif text-[2.5rem] leading-[.95] font-medium tracking-tight sm:text-6xl">{title}</h1>
       {children && <p className="max-w-2xl text-muted">{children}</p>}
     </header>

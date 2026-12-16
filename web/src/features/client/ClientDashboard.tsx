@@ -395,7 +395,7 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
                     style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
                     icon={<Scissors />}
                     title={service.name}
-                    hint={<span className="flex items-center justify-between gap-2"><span>{service.duration} min</span><span className="font-mono text-[.8rem] font-semibold text-ink">{formatCurrency(service.price)}</span></span>}
+                    hint={<span className="flex items-center justify-between gap-2"><span>{service.duration} min</span><span className="font-mono text-xs font-semibold text-ink">{formatCurrency(service.price)}</span></span>}
                   />
                 ))}
               </div>
@@ -408,7 +408,7 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
                   <div className="grid gap-3.5 rounded-[1.4rem] border border-line bg-surface-2 p-4 sm:p-5" data-testid="date-picker">
                     <p className="flex items-center gap-3.5 rounded-2xl bg-ink px-4 py-3.5 text-paper">
                       <CalendarDays className="size-6 shrink-0 text-brand-light" aria-hidden="true" />
-                      <span className="grid"><strong className="font-serif text-lg font-medium first-letter:uppercase">{date ? formatPickedDate(date) : 'Escolha um dia'}</strong><small className="font-mono text-[.7rem] text-paper/70">{selectedService ? `${selectedService.name} · ${selectedService.duration} min` : 'Duração estimada: —'}</small></span>
+                      <span className="grid"><strong className="font-serif text-lg font-medium first-letter:uppercase">{date ? formatPickedDate(date) : 'Escolha um dia'}</strong><small className="font-mono text-xs text-paper/70">{selectedService ? `${selectedService.name} · ${selectedService.duration} min` : 'Duração estimada: —'}</small></span>
                     </p>
                     <Calendar
                       mode="single"
@@ -500,7 +500,7 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
                   />
                   {form.scheduledAt && selectedService && (
                     <div className="relative grid animate-fade-up gap-3 rounded-[1.4rem] border border-line bg-surface-2 p-5" data-testid="booking-summary">
-                      <div className="flex items-center justify-between gap-3"><span className="font-mono text-[.66rem] font-semibold tracking-[.12em] text-muted uppercase">Resumo</span><Badge tone="success">{rescheduleTarget ? 'Remarcação' : 'Quase lá'}</Badge></div>
+                      <div className="flex items-center justify-between gap-3"><span className="text-xs font-semibold text-muted">Resumo</span><Badge tone="success">{rescheduleTarget ? 'Remarcação' : 'Quase lá'}</Badge></div>
                       <strong className="font-serif text-2xl font-medium">{selectedService.name}</strong>
                       <span className="text-sm text-muted">com {form.barberId === 'any' ? 'o primeiro barbeiro livre' : (datedBarbers.find((barber) => barber.id === form.barberId)?.name ?? rescheduleTarget?.barber.name ?? 'barbeiro escolhido')} · {selectedService.duration} min</span>
                       <span className="-mx-5 border-t-2 border-dashed border-line" aria-hidden="true" />
@@ -543,7 +543,7 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
             <details className={cn(cardStyles, 'rounded-xl border-dashed text-xs text-muted [&_summary]:cursor-pointer [&_summary]:text-sm [&_summary]:font-bold [&_summary]:text-ink')}>
               <summary>Ver histórico ({history.length})</summary>
               {history.map((item) => (
-                <div className="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1 [&_p]:m-0 [&>strong]:col-start-2 [&>strong]:text-[.68rem] [&>strong]:text-danger" data-testid="history-item" key={item.id}>
+                <div className="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1 [&_p]:m-0 [&>strong]:col-start-2 [&>strong]:text-xs [&>strong]:text-danger" data-testid="history-item" key={item.id}>
                   <StatusBadge status={item.status} />
                   <p>{formatDate(item.scheduledAt)} · {item.service.name}</p>
                   {item.paymentStatus === 'REFUNDED' && <strong>Pagamento estornado</strong>}

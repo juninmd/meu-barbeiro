@@ -22,7 +22,7 @@ export function Calendar({ className, classNames, ...props }: CalendarProps) {
         button_previous: 'grid size-11 place-items-center rounded-xl text-muted transition hover:bg-paper-deep hover:text-ink disabled:opacity-30',
         button_next: 'grid size-11 place-items-center rounded-xl text-muted transition hover:bg-paper-deep hover:text-ink disabled:opacity-30',
         month_grid: 'w-full border-separate border-spacing-1',
-        weekday: 'pb-1 text-center font-mono text-[.64rem] font-semibold tracking-wider text-muted uppercase',
+        weekday: 'pb-1 text-center text-xs font-semibold text-muted',
         day: 'p-0 text-center',
         day_button: 'mx-auto grid size-11 w-full max-w-12 place-items-center rounded-xl font-mono text-sm font-semibold transition duration-200 hover:bg-brand/15 focus-visible:outline-3 focus-visible:outline-brand disabled:cursor-not-allowed disabled:text-muted/40 disabled:hover:bg-transparent',
         selected: '[&>button]:bg-brand [&>button]:text-on-brand [&>button]:shadow-glow [&>button]:scale-105 [&>button:hover]:bg-brand',

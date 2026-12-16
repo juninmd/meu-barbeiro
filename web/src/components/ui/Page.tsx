@@ -20,7 +20,7 @@ export function PageHeading({ eyebrow, title, children, aside }: PageHeadingProp
       <div className="flex flex-col justify-center">
         <Eyebrow className="mb-2.5">{eyebrow}</Eyebrow>
         <h1 className="mb-2 font-serif text-[2.3rem] leading-[.95] font-medium tracking-tight sm:text-[clamp(2.4rem,5vw,4.2rem)]">{title}</h1>
-        {children && <p className="max-w-[680px] text-[.78rem] leading-snug text-muted sm:text-base">{children}</p>}
+        {children && <p className="max-w-[680px] text-xs leading-snug text-muted sm:text-base">{children}</p>}
       </div>
       {aside}
     </header>

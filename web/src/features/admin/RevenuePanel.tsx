@@ -49,22 +49,22 @@ export function RevenuePanel() {
         <article className="grid gap-0.5 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5">
           <span className="mb-2 grid size-10 place-items-center rounded-xl bg-linear-to-br from-brand/30 to-brand/10 text-brand-deep" aria-hidden="true"><CircleDollarSign className="size-5" /></span>
           <strong className="font-serif text-3xl leading-none font-medium">{formatCurrency(overview.revenue.mrrCents / 100)}</strong>
-          <span className="text-[.78rem] font-bold text-muted">MRR · {overview.revenue.payingShops} pagando</span>
+          <span className="text-xs font-bold text-muted">MRR · {overview.revenue.payingShops} pagando</span>
         </article>
         <article className="grid gap-0.5 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5">
           <span className="mb-2 grid size-10 place-items-center rounded-xl bg-linear-to-br from-brand/30 to-brand/10 text-brand-deep" aria-hidden="true"><TrendingUp className="size-5" /></span>
           <strong className="font-serif text-3xl leading-none font-medium">{formatCurrency(overview.revenue.arrCents / 100)}</strong>
-          <span className="text-[.78rem] font-bold text-muted">ARR projetado</span>
+          <span className="text-xs font-bold text-muted">ARR projetado</span>
         </article>
         <article className="grid gap-0.5 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5">
           <span className="mb-2 grid size-10 place-items-center rounded-xl bg-linear-to-br from-brand/30 to-brand/10 text-brand-deep" aria-hidden="true"><Timer className="size-5" /></span>
           <strong className="font-serif text-3xl leading-none font-medium">{overview.shops.trialing}</strong>
-          <span className="text-[.78rem] font-bold text-muted">Em teste · {overview.shops.trialsExpiringIn30Days} vencem em 30 dias</span>
+          <span className="text-xs font-bold text-muted">Em teste · {overview.shops.trialsExpiringIn30Days} vencem em 30 dias</span>
         </article>
         <article className="grid gap-0.5 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5">
           <span className="mb-2 grid size-10 place-items-center rounded-xl bg-linear-to-br from-brand/30 to-brand/10 text-brand-deep" aria-hidden="true"><Building2 className="size-5" /></span>
           <strong className="font-serif text-3xl leading-none font-medium">{overview.shops.total}</strong>
-          <span className="text-[.78rem] font-bold text-muted">Barbearias · {overview.shops.newLast30Days} novas em 30 dias</span>
+          <span className="text-xs font-bold text-muted">Barbearias · {overview.shops.newLast30Days} novas em 30 dias</span>
         </article>
       </div>
 
@@ -79,7 +79,7 @@ export function RevenuePanel() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] text-sm">
             <thead>
-              <tr className="text-left text-[.62rem] tracking-[.09em] text-muted uppercase">
+              <tr className="text-left text-xs text-muted">
                 <th className="py-2 pr-3">Barbearia</th><th className="py-2 pr-3">Plano</th><th className="py-2 pr-3">Status</th>
                 <th className="py-2 pr-3">Equipe</th><th className="py-2 pr-3">Mensalidade</th><th className="py-2">Ações</th>
               </tr>
