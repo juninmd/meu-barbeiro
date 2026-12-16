@@ -229,15 +229,15 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
             eyebrow={<><Scissors aria-hidden="true" /> {new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(new Date())}</>}
             title="A cadeira está pronta."
             aside={(
-              <time className="grid shrink-0 justify-items-center rounded-2xl border border-line bg-surface px-3 py-2 text-ink uppercase shadow-sm">
+              <time className="grid shrink-0 justify-items-center rounded-2xl border border-line bg-surface px-3 py-2 text-ink shadow-sm">
                 <strong className="font-serif text-[2.4rem] leading-[.85] font-medium sm:text-[3.2rem]">{new Date().getDate()}</strong>
-                <span className="font-mono text-xs font-semibold tracking-[.12em] text-pole-ink">{new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(new Date())}</span>
+                <span className="text-xs font-semibold text-pole-ink">{new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(new Date())}</span>
               </time>
             )}
           />
           {canManageBarbershop && <OnboardingChecklist />}
           <div className="grid items-start gap-5 lg:grid-cols-2">
-          <section className="relative grid animate-fade-up gap-4 overflow-hidden rounded-[1.6rem] bg-ink p-5 text-paper shadow-card sm:p-6" aria-labelledby="next-client-title">
+          <section className="relative grid animate-fade-up gap-4 overflow-hidden rounded-card bg-ink p-5 text-paper shadow-card sm:p-6" aria-labelledby="next-client-title">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="mb-1 flex items-center gap-2 text-xs font-semibold text-paper/65">{nextToday ? <><span className="live-dot" aria-hidden="true" /> {new Date(nextToday.scheduledAt).getTime() <= Date.now() + 15 * 60_000 ? 'Agora' : 'Na sequência'} · {timeOf(nextToday.scheduledAt)}</> : 'Na sequência'}</p>
@@ -272,7 +272,7 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
           <WalkInQueuePanel canCall callerBarberId={barbershop?.membershipRole === 'BARBER' ? currentUser.id : undefined} onCalled={refreshAfterQueueCall} refreshKey={queueRevision} />
           </div>
           {nextToday && profileCustomerId === nextToday.userId && <CustomerProfileCard userId={nextToday.userId} />}
-          <section className="grid animate-fade-up grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-[1.4rem] border border-line bg-surface p-3.5 shadow-card sm:gap-6 sm:p-5" aria-label="Resumo da agenda">
+          <section className="grid animate-fade-up grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-card border border-line bg-surface p-3.5 shadow-card sm:gap-6 sm:p-5" aria-label="Resumo da agenda">
             <ProgressRing value={expectedToday > 0 ? revenue / expectedToday : 0} size={84}>
               <strong className="font-mono text-base font-semibold">{expectedToday > 0 ? Math.round((revenue / expectedToday) * 100) : 0}%</strong>
             </ProgressRing>

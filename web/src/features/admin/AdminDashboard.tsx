@@ -183,7 +183,7 @@ function ShopGrid({ children }: { children: React.ReactNode }) {
 
 function Stat({ icon, value, label, alert }: { icon: React.ReactNode; value: number; label: string; alert?: boolean }) {
   return (
-    <article className={cn('grid animate-fade-up gap-1 rounded-[1.4rem] border border-line bg-surface p-4 shadow-card transition duration-300 hover:-translate-y-1 sm:p-5', alert && 'border-warn/40 bg-warn-soft')}>
+    <article className={cn('grid animate-fade-up gap-1 rounded-card border border-line bg-surface p-4 shadow-card transition duration-300 hover:-translate-y-1 sm:p-5', alert && 'border-warn/40 bg-warn-soft')}>
       <span className={cn('mb-2 grid size-10 place-items-center rounded-xl bg-tint text-brand-deep [&_svg]:size-5', alert && 'bg-warn/15 text-warn')} aria-hidden="true">{icon}</span>
       <strong className="font-serif text-[2.6rem] leading-none font-medium tabular-nums">{value}</strong>
       <span className="text-xs font-semibold text-muted">{label}</span>
@@ -202,7 +202,7 @@ function RequestList({ users, busyId, onDecide }: { users: AdminUser[]; busyId: 
       {users.map((user) => {
         const busy = busyId === user.id
         return (
-          <li className="grid gap-3 rounded-[1.15rem] border border-line bg-surface-2 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-card" key={user.id}>
+          <li className="grid gap-3 rounded-card border border-line bg-surface-2 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-card" key={user.id}>
             <div className="flex items-center gap-3">
               <Avatar name={user.name} />
               <div className="grid min-w-0 flex-1">

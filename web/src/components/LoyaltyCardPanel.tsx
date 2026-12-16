@@ -50,7 +50,7 @@ export function LoyaltyCardPanel({ userId, canRedeem = false }: LoyaltyCardPanel
 
   return (
     <>
-      <section className="relative grid animate-fade-up gap-3.5 overflow-hidden rounded-[1.4rem] bg-chrome bg-[radial-gradient(120%_100%_at_100%_0%,color-mix(in_oklab,var(--amber)_45%,transparent),transparent_60%)] p-5 text-chrome-ink shadow-card" aria-label="Cartão fidelidade">
+      <section className="relative grid animate-fade-up gap-3.5 overflow-hidden rounded-card bg-chrome bg-[radial-gradient(120%_100%_at_100%_0%,color-mix(in_oklab,var(--amber)_45%,transparent),transparent_60%)] p-5 text-chrome-ink shadow-card" aria-label="Cartão fidelidade">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="mb-1 flex items-center gap-2 text-xs font-semibold text-brand-light [&_svg]:size-4"><Stamp aria-hidden="true" /> Cartão fidelidade</p>

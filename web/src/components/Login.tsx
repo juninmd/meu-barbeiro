@@ -123,7 +123,7 @@ export function Login({ onAuthenticated, onBack }: LoginProps) {
             ))}
           </ul>
         </div>
-        <div className="relative hidden w-fit rotate-[-2deg] gap-3 rounded-[1.4rem] border border-white/15 bg-white/[.07] p-5 shadow-[0_40px_80px_-30px_#000] backdrop-blur-xl motion-safe:animate-[float_6s_ease-in-out_infinite] lg:grid" aria-hidden="true">
+        <div className="relative hidden w-fit rotate-[-2deg] gap-3 rounded-card border border-white/15 bg-white/[.07] p-5 shadow-[0_40px_80px_-30px_#000] backdrop-blur-xl motion-safe:animate-[float_6s_ease-in-out_infinite] lg:grid" aria-hidden="true">
           <span className="flex items-center gap-2 text-xs text-chrome-ink/60"><span className="live-dot" /> Hoje</span>
           <strong className="font-serif text-2xl font-medium">8 horários organizados</strong>
           <span className="h-px border-t-2 border-dashed border-white/15" />

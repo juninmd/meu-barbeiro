@@ -219,12 +219,12 @@ export function Shell({ user, barbershop, children, onLogout }: ShellProps) {
         </nav>
         <div className="min-w-0 max-sm:px-[env(safe-area-inset-left)]">{children}</div>
       </div>
-      <nav className="fixed inset-x-2.5 bottom-[max(.6rem,env(safe-area-inset-bottom))] z-40 hidden min-h-[66px] items-stretch justify-around rounded-[1.6rem] border border-line bg-surface/80 px-1 text-ink shadow-lg backdrop-blur-xl backdrop-saturate-150 max-[900px]:flex" aria-label="Navegação principal">
+      <nav className="fixed inset-x-2.5 bottom-[max(.6rem,env(safe-area-inset-bottom))] z-40 hidden min-h-[66px] items-stretch justify-around rounded-card border border-line bg-surface/80 px-1 text-ink shadow-lg backdrop-blur-xl backdrop-saturate-150 max-[900px]:flex" aria-label="Navegação principal">
         {visibleMobile.map((item) => <SectionLink item={item} variant="tab" key={item.path} />)}
         {overflowMobile.length > 0 && (
           <div className="relative flex flex-1" ref={moreMenu}>
             {moreOpen && (
-              <div className="absolute right-0 bottom-[calc(100%+.6rem)] grid w-[200px] origin-bottom-right animate-in rounded-[1.25rem] border border-line bg-surface p-1.5 text-ink shadow-lg fade-in-0 zoom-in-95 slide-in-from-bottom-2">
+              <div className="absolute right-0 bottom-[calc(100%+.6rem)] grid w-[200px] origin-bottom-right animate-in rounded-card border border-line bg-surface p-1.5 text-ink shadow-lg fade-in-0 zoom-in-95 slide-in-from-bottom-2">
                 {overflowMobile.map((item) => <SectionLink item={item} variant="menu" key={item.path} />)}
               </div>
             )}
@@ -239,7 +239,7 @@ export function Shell({ user, barbershop, children, onLogout }: ShellProps) {
 }
 
 const linkBase = 'relative isolate flex min-h-11 min-w-11 items-center gap-3 rounded-[14px] border-0 bg-transparent px-3 py-2.5 text-sm font-medium text-muted no-underline transition focus-visible:ring-4 focus-visible:ring-brand/40 focus-visible:outline-none [&_svg]:size-[1.15rem] [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-300'
-const linkTab = 'min-h-[58px] min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-[1.2rem] p-1 text-center text-xs leading-tight font-semibold text-balance [&_svg]:size-5'
+const linkTab = 'min-h-[58px] min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-card p-1 text-center text-xs leading-tight font-semibold text-balance [&_svg]:size-5'
 
 function SectionLink({ item, variant = 'side' }: { item: NavigationItem; variant?: 'side' | 'tab' | 'menu' }) {
   return (

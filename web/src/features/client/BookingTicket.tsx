@@ -37,7 +37,7 @@ export function BookingTicket({ appointment, barbershopName, onDismiss }: { appo
   const filled = program ? Math.min(card!.availableStamps, program.requiredVisits) : 0
 
   return (
-    <section className="relative grid max-w-[820px] animate-fade-up justify-items-center gap-4 overflow-hidden rounded-[1.75rem] border border-line bg-surface p-6 text-center shadow-card sm:p-8" aria-labelledby="ticket-title" data-testid="booking-ticket">
+    <section className="relative grid max-w-[820px] animate-fade-up justify-items-center gap-4 overflow-hidden rounded-card border border-line bg-surface p-6 text-center shadow-card sm:p-8" aria-labelledby="ticket-title" data-testid="booking-ticket">
       <button type="button" onClick={onDismiss} className="absolute top-3 right-3 grid size-11 place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-ink" aria-label="Fechar confirmação"><X aria-hidden="true" /></button>
       <svg viewBox="0 0 100 100" className="!size-24" aria-hidden="true">
         <circle cx="50" cy="50" r="45" className="fill-tint stroke-brand [stroke-dasharray:290] [stroke-dashoffset:290] [stroke-width:3] motion-safe:animate-[draw_.7s_cubic-bezier(.22,1,.36,1)_forwards] motion-reduce:[stroke-dashoffset:0]" />
@@ -47,7 +47,7 @@ export function BookingTicket({ appointment, barbershopName, onDismiss }: { appo
         <h2 id="ticket-title" className="font-serif text-3xl font-medium">Cadeira reservada.</h2>
         <p className="text-sm text-muted">O barbeiro já recebeu seu horário{barbershopName ? ` na ${barbershopName}` : ''}.</p>
       </div>
-      <div className="grid w-full max-w-md gap-3 rounded-[1.4rem] border border-line bg-surface-2 p-5 text-left motion-safe:animate-[fade-up_.6s_.4s_cubic-bezier(.22,1,.36,1)_both]">
+      <div className="grid w-full max-w-md gap-3 rounded-card border border-line bg-surface-2 p-5 text-left motion-safe:animate-[fade-up_.6s_.4s_cubic-bezier(.22,1,.36,1)_both]">
         <div className="flex items-center justify-between gap-3"><Badge tone="success">{appointment.status === 'CONFIRMED' ? 'Confirmado' : 'Enviado'}</Badge><span className="font-mono text-xs text-muted">#{appointment.id.slice(-6).toUpperCase()}</span></div>
         <strong className="font-serif text-2xl font-medium">{appointment.service.name}</strong>
         <span className="text-sm text-muted">com {appointment.barber.name} · {appointment.service.duration} min</span>

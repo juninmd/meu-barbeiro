@@ -74,7 +74,7 @@ export function InsightsPanel({ appointments }: { appointments: Appointment[] })
 
   return (
     <div className="grid gap-4 lg:grid-cols-6" data-testid="insights">
-      <section className="grid animate-fade-up gap-4 rounded-[1.4rem] border border-line bg-surface p-5 shadow-card lg:col-span-4" aria-labelledby="revenue-chart-title">
+      <section className="grid animate-fade-up gap-4 rounded-card border border-line bg-surface p-5 shadow-card lg:col-span-4" aria-labelledby="revenue-chart-title">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="revenue-chart-title" className="text-xs font-semibold text-muted">Faturamento concluído</h2>
           <div className="inline-flex gap-0.5 rounded-xl bg-surface-2 p-1" role="group" aria-label="Período do gráfico">
@@ -113,7 +113,7 @@ export function InsightsPanel({ appointments }: { appointments: Appointment[] })
         <Kpi label="Clientes" value={String(data.customers)} hint="na agenda carregada" />
       </div>
 
-      <section className="grid animate-fade-up gap-3 rounded-[1.4rem] border border-line bg-surface p-5 shadow-card lg:col-span-6" aria-labelledby="occupancy-title">
+      <section className="grid animate-fade-up gap-3 rounded-card border border-line bg-surface p-5 shadow-card lg:col-span-6" aria-labelledby="occupancy-title">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="occupancy-title" className="text-xs font-semibold text-muted">Ocupação por horário</h2>
           <span className="flex items-center gap-2 text-xs text-muted">baixa <span className="h-2 w-10 rounded-full bg-linear-to-r from-surface-3 to-brand" aria-hidden="true" /> alta</span>
@@ -146,7 +146,7 @@ export function InsightsPanel({ appointments }: { appointments: Appointment[] })
 
 function Kpi({ label, value, hint, alert }: { label: string; value: string; hint: string; alert?: boolean }) {
   return (
-    <article className={cn('grid animate-fade-up content-center gap-1 rounded-[1.4rem] border p-4 shadow-card', alert ? 'border-warn/40 bg-warn-soft' : 'border-line bg-surface')}>
+    <article className={cn('grid animate-fade-up content-center gap-1 rounded-card border p-4 shadow-card', alert ? 'border-warn/40 bg-warn-soft' : 'border-line bg-surface')}>
       <span className="text-xs font-semibold text-muted">{label}</span>
       <strong className={cn('font-serif text-3xl leading-none font-medium tabular-nums', alert && 'text-warn')}>{value}</strong>
       <small className="text-xs text-muted">{hint}</small>

@@ -13,7 +13,7 @@ export function ChoiceCard({ icon, title, hint, recommended, className, style, t
   const selected = Boolean(input.checked)
   return (
     <label style={style} className={cn(
-      'group relative flex min-h-24 cursor-pointer flex-col justify-between gap-2.5 rounded-[1.15rem] border-[1.5px] bg-surface p-4 transition duration-300 ease-[cubic-bezier(.22,1,.36,1)] [&_svg]:size-5',
+      'group relative flex min-h-24 cursor-pointer flex-col justify-between gap-2.5 rounded-card border-[1.5px] bg-surface p-4 transition duration-300 ease-[cubic-bezier(.22,1,.36,1)] [&_svg]:size-5',
       'hover:-translate-y-0.5 hover:border-brand-deep/60 hover:shadow-md has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand/35',
       selected ? 'border-brand bg-tint shadow-[0_0_0_4px_color-mix(in_oklab,var(--amber)_18%,transparent)]' : recommended ? 'border-brand' : 'border-line',
       input.disabled && 'cursor-not-allowed opacity-60 hover:translate-y-0 hover:border-line hover:shadow-none',
@@ -58,5 +58,5 @@ export function Stepper({ steps, current, label }: { steps: string[]; current: n
 
 /** Barra de ações do formulário; no celular fica fixa acima da navegação inferior. */
 export function ActionBar({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('flex flex-wrap justify-end gap-3 border-t border-line pt-4 max-sm:fixed max-sm:inset-x-2.5 max-sm:bottom-[calc(86px+env(safe-area-inset-bottom))] max-sm:z-35 max-sm:flex-nowrap max-sm:rounded-[1.4rem] max-sm:border max-sm:bg-surface/85 max-sm:p-2 max-sm:shadow-lg max-sm:backdrop-blur-xl max-sm:backdrop-saturate-150 max-sm:[&>*]:flex-1', className)} {...props} />
+  return <div className={cn('flex flex-wrap justify-end gap-3 border-t border-line pt-4 max-sm:fixed max-sm:inset-x-2.5 max-sm:bottom-[calc(86px+env(safe-area-inset-bottom))] max-sm:z-35 max-sm:flex-nowrap max-sm:rounded-card max-sm:border max-sm:bg-surface/85 max-sm:p-2 max-sm:shadow-lg max-sm:backdrop-blur-xl max-sm:backdrop-saturate-150 max-sm:[&>*]:flex-1', className)} {...props} />
 }

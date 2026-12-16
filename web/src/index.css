@@ -82,6 +82,8 @@
   --radius-md: .875rem;
   --radius-lg: 1.25rem;
   --radius-xl: 1.75rem;
+  /* Cartões, painéis e folhas: um raio só no app inteiro. */
+  --radius-card: 1.4rem;
 
   --shadow-xs: 0 1px 2px #11131d0d;
   --shadow-sm: 0 1px 2px #11131d0f, 0 2px 6px #11131d0a;
