@@ -38,6 +38,8 @@ services:
     build:
       context: .
       dockerfile: api/Dockerfile
+      # dev tem as devDependencies (tsx) que o comando abaixo usa.
+      target: dev
     # Os segredos sao sorteados a cada subida e vivem so nesta execucao: nao ha
     # valor secreto versionado, e o seed regrava os tokens com a chave da vez.
     command: >
