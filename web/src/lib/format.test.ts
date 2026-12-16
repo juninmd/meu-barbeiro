@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatBusinessHours, paymentLabel } from './format'
+import { capitalizeFirst, formatBusinessHours, paymentLabel } from './format'
 
 describe('paymentLabel', () => {
   it('uses Pagamento integral when the payment equals the service price', () => {
@@ -39,5 +39,13 @@ describe('formatBusinessHours', () => {
         enabled: true,
       },
     ])).toBe('Ter · 09:00–18:00 · almoço 12:00–13:00')
+  })
+})
+
+describe('capitalizeFirst', () => {
+  it('capitalizes only the first letter of a weekday or month name', () => {
+    expect(capitalizeFirst('quarta-feira')).toBe('Quarta-feira')
+    expect(capitalizeFirst('dez.')).toBe('Dez.')
+    expect(capitalizeFirst('')).toBe('')
   })
 })

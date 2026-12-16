@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, CalendarCheck, Eye, EyeOff, Lock, Mail, Scissors, ShieldCheck, Store, UserRound } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage, mockEnabled, repository, tenantSlug } from '../lib/repository'
 import { loginSchema, registerSchema } from '../lib/schemas'
@@ -213,16 +213,16 @@ export function Login({ onAuthenticated, onBack }: LoginProps) {
 
           {mockEnabled && (
             <div className="mt-2">
-              <Divider>ambiente de demonstração</Divider>
+              <Divider>Ambiente de demonstração</Divider>
               <p className="mb-3.5 text-xs leading-normal text-muted">Toque para preencher uma conta de teste. O perfil é definido pelo cadastro, não por uma escolha na tela.</p>
               <div className="grid gap-2.5 sm:grid-cols-3">
                 {demoAccounts.map((account) => (
                   <button
                     type="button" key={account.label} onClick={() => fillDemo(account)}
-                    className="grid min-h-11 grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 rounded-xl border border-dashed border-control bg-surface p-3 text-left transition hover:-translate-y-0.5 hover:border-solid hover:border-brand hover:shadow-sm sm:grid-cols-1 sm:items-start sm:justify-items-start [&_svg]:size-[1.1rem] [&_svg]:text-brand-deep"
+                    className="grid min-h-11 grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 rounded-xl border border-dashed border-control bg-surface p-3 text-left transition hover:-translate-y-0.5 hover:border-solid hover:border-brand hover:shadow-sm sm:grid-cols-1 sm:items-start [&_svg]:size-[1.1rem] [&_svg]:text-brand-deep"
                   >
                     {account.icon}
-                    <span className="grid min-w-0"><strong className="text-sm">{account.label}</strong><small className="truncate text-xs text-muted">{account.hint}</small></span>
+                    <span className="grid min-w-0"><strong className="text-sm">{account.label}</strong><small className="text-xs text-muted [overflow-wrap:anywhere]">{account.hint.split('@').map((part, index) => index === 0 ? part : <Fragment key={index}><wbr />@{part}</Fragment>)}</small></span>
                   </button>
                 ))}
               </div>

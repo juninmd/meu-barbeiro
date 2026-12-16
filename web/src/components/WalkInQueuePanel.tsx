@@ -15,9 +15,11 @@ interface WalkInQueuePanelProps {
   refreshKey?: number
   hideWhenEmpty?: boolean
   callerBarberId?: string
+  /** Ação ao lado do contador (ex.: abrir um encaixe). */
+  action?: React.ReactNode
 }
 
-export function WalkInQueuePanel({ canCall = false, onCalled, refreshKey = 0, hideWhenEmpty = false, callerBarberId }: WalkInQueuePanelProps) {
+export function WalkInQueuePanel({ canCall = false, onCalled, refreshKey = 0, hideWhenEmpty = false, callerBarberId, action }: WalkInQueuePanelProps) {
   const [entries, setEntries] = useState<WalkInQueueEntry[]>([])
   const [error, setError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -68,7 +70,7 @@ export function WalkInQueuePanel({ canCall = false, onCalled, refreshKey = 0, hi
     <section className={cn(cardStyles, 'grid gap-4')} aria-labelledby="walk-in-queue-title">
       <div className="flex items-start justify-between gap-4">
         <div><Eyebrow>{canCall ? 'Quem está na porta' : 'Sua vez'}</Eyebrow><h2 id="walk-in-queue-title" className="font-serif text-xl font-medium">Fila de chegada</h2></div>
-        <Badge appearance="count">{waiting.length}</Badge>
+        <div className="flex shrink-0 items-center gap-2"><Badge appearance="count">{waiting.length}</Badge>{action}</div>
       </div>
       <p className="text-xs font-bold text-muted">A ordem é por chegada, mas clientes com horário marcado têm prioridade.</p>
       {error && <Notice tone="danger" role="alert">{error}</Notice>}

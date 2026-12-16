@@ -206,7 +206,7 @@ export function Shell({ user, barbershop, children, onLogout }: ShellProps) {
           </div>
         </div>
       </header>
-      {mockEnabled && <div className="flex items-center justify-center gap-2 border-b border-line bg-tint px-4 py-1.5 text-center text-xs font-semibold text-tint-ink max-sm:px-3"><span className="live-dot" aria-hidden="true" />Modo demonstração<span className="max-sm:hidden"> · dados salvos apenas neste navegador</span></div>}
+      {mockEnabled && <div className="flex items-center justify-center gap-2 border-b border-line bg-tint px-4 py-1.5 text-center text-xs font-semibold text-tint-ink max-sm:px-3"><span className="live-dot" aria-hidden="true" /><span>Modo demonstração<span className="max-sm:hidden"> · dados salvos apenas neste navegador</span></span></div>}
       <span className="sr-only" aria-live="polite">Seção atual: {current?.label ?? 'Início'}</span>
       <div className="mx-auto grid w-[min(1480px,100%)] grid-cols-[232px_minmax(0,1fr)] max-[900px]:block">
         <nav className="sticky top-[84px] grid h-fit gap-0.5 px-4 pt-10 pb-8 max-[900px]:hidden" aria-label="Navegação principal">

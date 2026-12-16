@@ -3,6 +3,10 @@ import type { BusinessHour } from '../types'
 export const formatCurrency = (value: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)
 
+/** Primeira letra em maiúscula, para nomes de dia e mês que o Intl devolve em minúsculas ("quarta-feira" → "Quarta-feira"). */
+export const capitalizeFirst = (value: string) =>
+  value.charAt(0).toLocaleUpperCase('pt-BR') + value.slice(1)
+
 export const formatDate = (value: string) =>
   new Intl.DateTimeFormat('pt-BR', {
     weekday: 'short',

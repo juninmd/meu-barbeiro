@@ -13,7 +13,7 @@ import { Badge } from '../../components/ui/Badge'
 import { BookingLinkCard } from './BookingLinkCard'
 import { PackagesPanel } from './PackagesPanel'
 import { ReviewsPanel } from './ReviewsPanel'
-import { formatCurrency } from '../../lib/format'
+import { capitalizeFirst, formatCurrency } from '../../lib/format'
 import { errorMessage, repository } from '../../lib/repository'
 import type { Appointment, AppointmentStatus, Barber, Barbershop, NewService, Product, Service, User } from '../../types'
 import { AppointmentCalendar } from './AppointmentCalendar'
@@ -226,12 +226,12 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
       {section === 'hoje' && (
         <>
           <PageHeading
-            eyebrow={<><Scissors aria-hidden="true" /> {new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(new Date())}</>}
+            eyebrow={<><Scissors aria-hidden="true" /> {capitalizeFirst(new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(new Date()))}</>}
             title="A cadeira está pronta."
             aside={(
               <time className="grid shrink-0 justify-items-center rounded-2xl border border-line bg-surface px-3 py-2 text-ink shadow-sm">
                 <strong className="font-serif text-[2.4rem] leading-[.85] font-medium sm:text-[3.2rem]">{new Date().getDate()}</strong>
-                <span className="text-xs font-semibold text-pole-ink">{new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(new Date())}</span>
+                <span className="text-xs font-semibold text-pole-ink">{capitalizeFirst(new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(new Date()))}</span>
               </time>
             )}
           />
@@ -269,7 +269,14 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
               description={nextAppointment ? `Próximo dia com agenda: ${new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(new Date(nextAppointment.scheduledAt))}.` : 'Novos agendamentos aparecerão aqui.'}
             />}
           </section>
-          <WalkInQueuePanel canCall callerBarberId={barbershop?.membershipRole === 'BARBER' ? currentUser.id : undefined} onCalled={refreshAfterQueueCall} refreshKey={queueRevision} />
+          <WalkInQueuePanel
+            canCall
+            callerBarberId={barbershop?.membershipRole === 'BARBER' ? currentUser.id : undefined}
+            onCalled={refreshAfterQueueCall}
+            refreshKey={queueRevision}
+            // No celular o encaixe fica aqui, junto da fila: um botão flutuante sobre a barra de abas cobria o conteúdo.
+            action={barbershop && <Button size="sm" className="min-[901px]:hidden" onClick={() => setWalkInOpen(true)}><Plus aria-hidden="true" /> Encaixe</Button>}
+          />
           </div>
           {nextToday && profileCustomerId === nextToday.userId && <CustomerProfileCard userId={nextToday.userId} />}
           <section className="grid animate-fade-up grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-card border border-line bg-surface p-3.5 shadow-card sm:gap-6 sm:p-5" aria-label="Resumo da agenda">
@@ -313,7 +320,7 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
             <button
               type="button"
               onClick={() => setWalkInOpen(true)}
-              className="fixed right-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-30 flex min-h-14 items-center gap-2 rounded-[18px] bg-brand px-5 font-semibold text-on-brand shadow-glow transition duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] hover:scale-105 hover:-rotate-2 active:scale-95 min-[901px]:right-8 min-[901px]:bottom-8"
+              className="fixed right-8 bottom-8 z-30 flex min-h-14 items-center gap-2 rounded-[18px] bg-brand px-5 font-semibold text-on-brand shadow-glow transition duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] hover:scale-105 hover:-rotate-2 active:scale-95 max-[900px]:hidden"
             >
               <Plus aria-hidden="true" /> Encaixe
             </button>
