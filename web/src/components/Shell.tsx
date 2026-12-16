@@ -29,7 +29,6 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { LayoutGroup, motion } from 'motion/react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { mockEnabled } from '../lib/repository'
@@ -210,7 +209,6 @@ export function Shell({ user, barbershop, children, onLogout }: ShellProps) {
       {mockEnabled && <div className="flex items-center justify-center gap-2 border-b border-line bg-tint px-4 py-1.5 text-center font-mono text-[.66rem] font-semibold tracking-[.08em] text-tint-ink uppercase max-sm:px-3 max-sm:text-[.6rem] max-sm:tracking-[.06em]"><span className="live-dot" aria-hidden="true" />Modo demonstração<span className="max-sm:hidden"> · dados salvos apenas neste navegador</span></div>}
       <span className="sr-only" aria-live="polite">Seção atual: {current?.label ?? 'Início'}</span>
       <div className="mx-auto grid w-[min(1480px,100%)] grid-cols-[232px_minmax(0,1fr)] max-[900px]:block">
-        <LayoutGroup id="side-nav">
           <nav className="sticky top-[84px] grid h-fit gap-0.5 px-4 pt-10 pb-8 max-[900px]:hidden" aria-label="Navegação principal">
             {groups.map((group) => (
               <div className="mt-5 grid gap-0.5 first:mt-0" key={group}>
@@ -219,10 +217,8 @@ export function Shell({ user, barbershop, children, onLogout }: ShellProps) {
               </div>
             ))}
           </nav>
-        </LayoutGroup>
         <div className="min-w-0 max-sm:px-[env(safe-area-inset-left)]">{children}</div>
       </div>
-      <LayoutGroup id="tab-nav">
         <nav className="fixed inset-x-2.5 bottom-[max(.6rem,env(safe-area-inset-bottom))] z-40 hidden min-h-[66px] items-stretch justify-around rounded-[1.6rem] border border-line bg-surface/80 px-1 text-ink shadow-[0_18px_40px_-14px_#11131d55] backdrop-blur-xl backdrop-saturate-150 max-[900px]:flex" aria-label="Navegação principal">
           {visibleMobile.map((item) => <SectionLink item={item} variant="tab" key={item.path} />)}
           {overflowMobile.length > 0 && (
@@ -238,7 +234,6 @@ export function Shell({ user, barbershop, children, onLogout }: ShellProps) {
             </div>
           )}
         </nav>
-      </LayoutGroup>
     </div>
   )
 }
@@ -264,10 +259,8 @@ function SectionLink({ item, variant = 'side' }: { item: NavigationItem; variant
       {({ isActive }) => (
         <>
           {isActive && variant !== 'menu' && (
-            <motion.span
-              layoutId="nav-active"
-              className={cn('absolute inset-0 -z-10 rounded-[inherit]', variant === 'side' ? 'bg-tint' : 'bg-tint/80')}
-              transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+            <span
+              className={cn('absolute inset-0 -z-10 animate-in rounded-[inherit] fade-in-0 zoom-in-95 duration-200', variant === 'side' ? 'bg-tint' : 'bg-tint/80')}
               aria-hidden="true"
             />
           )}
