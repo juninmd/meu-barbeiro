@@ -5,7 +5,25 @@
  * Sonido na camada `sonido`: vence os componentes antigos do app, mas perde
  * para as utilities Tailwind de cada tela (alvos de toque, largura, espaçamento).
  */
-@import "@juninmd/sonido/styles.css" layer(sonido);
+/*
+ * Só o CSS dos componentes do Sonido que o app usa (base + um arquivo por componente; cada
+ * arquivo já traz o CSS das peças internas). O styles.css completo tinha ~450 kB.
+ * Usou um componente novo do Sonido? Importe o CSS dele aqui; src/styles/sonido-css.test.ts avisa.
+ */
+@import "@juninmd/sonido/css/base.css" layer(sonido);
+@import "@juninmd/sonido/css/Alert.css" layer(sonido);
+@import "@juninmd/sonido/css/Avatar.css" layer(sonido);
+@import "@juninmd/sonido/css/Badge.css" layer(sonido);
+@import "@juninmd/sonido/css/Button.css" layer(sonido);
+@import "@juninmd/sonido/css/CommandPalette.css" layer(sonido);
+@import "@juninmd/sonido/css/EmptyState.css" layer(sonido);
+@import "@juninmd/sonido/css/Kbd.css" layer(sonido);
+@import "@juninmd/sonido/css/Rating.css" layer(sonido);
+@import "@juninmd/sonido/css/Skeleton.css" layer(sonido);
+@import "@juninmd/sonido/css/StatTile.css" layer(sonido);
+@import "@juninmd/sonido/css/Tabs.css" layer(sonido);
+@import "@juninmd/sonido/css/TextField.css" layer(sonido);
+@import "@juninmd/sonido/css/Tooltip.css" layer(sonido);
 @import "./styles/sonido-bridge.css" layer(sonido);
 
 /*
