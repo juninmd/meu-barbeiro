@@ -7,7 +7,7 @@ import { requireUser, type SessionUser } from '../middleware/auth.js'
 import { calculateCommissionCents } from '../domain/billing.js'
 import { staffNotificationTypes } from '../lib/staff-notifications.js'
 import { logoUrlField, timezoneField } from '../lib/settings-fields.js'
-import { summarizeReviews } from '../lib/review-summary.js'
+import { summarizeRatingCounts } from '../lib/review-summary.js'
 import { professionalLimit, subscriptionSnapshot, trialEndsAt } from '../domain/plans.js'
 import {
   createInvitationToken,
@@ -233,7 +233,7 @@ router.get('/current/profile', resolveBarbershop, async (req, res, next) => {
         select: { id: true, name: true },
         orderBy: { name: 'asc' },
       }),
-      prisma.review.findMany({ where: { barbershopId }, select: { rating: true } }),
+      prisma.review.groupBy({ by: ['rating'], where: { barbershopId }, _count: { _all: true } }),
       prisma.review.findMany({
         where: { barbershopId, comment: { not: null } },
         orderBy: { createdAt: 'desc' },
@@ -258,7 +258,7 @@ router.get('/current/profile', resolveBarbershop, async (req, res, next) => {
       services: services.map((service) => ({ id: service.id, name: service.name, duration: service.duration, price: service.priceCents / 100 })),
       team: team.map((member) => ({ id: member.id, name: member.name, specialty: 'Cortes e barba' })),
       packages: packages.map((item) => ({ id: item.id, name: item.name, sessions: item.sessions, price: item.priceCents / 100, validityDays: item.validityDays })),
-      rating: summarizeReviews(ratings.map((item) => item.rating)),
+      rating: summarizeRatingCounts(ratings),
       reviews: latest.map((item) => ({
         id: item.id, rating: item.rating, comment: item.comment, createdAt: item.createdAt.toISOString(),
         customerName: item.user.name.split(' ')[0] ?? 'Cliente',

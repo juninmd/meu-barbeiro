@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { prisma } from '../lib/prisma.js'
-import { summarizeReviews } from '../lib/review-summary.js'
+import { summarizeRatingCounts } from '../lib/review-summary.js'
 import { requireUser, type SessionUser } from '../middleware/auth.js'
 import { requireBarbershopRole, resolveBarbershop } from '../middleware/barbershop.js'
 
@@ -73,7 +73,7 @@ router.get('/', requireBarbershopRole('OWNER', 'ADMIN', 'BARBER'), async (req, r
     const onlyMine = req.membership!.role === 'BARBER'
     const where = { barbershopId: req.barbershop!.id, ...(onlyMine ? { barberId: user.id } : {}) }
     const [all, latest] = await Promise.all([
-      prisma.review.findMany({ where, select: { rating: true } }),
+      prisma.review.groupBy({ by: ['rating'], where, _count: { _all: true } }),
       prisma.review.findMany({
         where,
         orderBy: { createdAt: 'desc' },
@@ -87,7 +87,7 @@ router.get('/', requireBarbershopRole('OWNER', 'ADMIN', 'BARBER'), async (req, r
       }),
     ])
     res.json({
-      summary: summarizeReviews(all.map((item) => item.rating)),
+      summary: summarizeRatingCounts(all),
       reviews: latest.map((item) => ({
         id: item.id,
         rating: item.rating,
