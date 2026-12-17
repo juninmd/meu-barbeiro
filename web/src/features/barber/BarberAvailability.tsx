@@ -127,7 +127,7 @@ export function BarberAvailability({ barbers, barbershop, currentUser, onChanged
     timeZone: barbershop.timezone, dateStyle: 'short', timeStyle: 'short',
   }).format(new Date(value))
 
-  const miniLabel = 'grid min-w-0 gap-1 text-[.68rem] font-extrabold tracking-wide text-muted uppercase'
+  const miniLabel = 'grid min-w-0 gap-1 text-xs font-semibold text-muted'
 
   return (
     <>

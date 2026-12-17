@@ -12,15 +12,16 @@ interface PageHeadingProps {
   children?: React.ReactNode
   /** Elemento à direita (ex.: data de hoje). */
   aside?: React.ReactNode
+  className?: string
 }
 
-export function PageHeading({ eyebrow, title, children, aside }: PageHeadingProps) {
+export function PageHeading({ eyebrow, title, children, aside, className }: PageHeadingProps) {
   return (
-    <header className="flex animate-fade-up items-end justify-between gap-4 pb-1 sm:mb-2 sm:pb-4">
+    <header className={cn('flex animate-fade-up items-end justify-between gap-4 pb-1 sm:mb-2 sm:pb-4', className)}>
       <div className="flex flex-col justify-center">
         <Eyebrow className="mb-2.5">{eyebrow}</Eyebrow>
         <h1 className="mb-2 font-serif text-[2.3rem] leading-[.95] font-medium tracking-tight sm:text-[clamp(2.4rem,5vw,4.2rem)]">{title}</h1>
-        {children && <p className="max-w-[680px] text-[.78rem] leading-snug text-muted sm:text-base">{children}</p>}
+        {children && <p className="max-w-[680px] text-sm leading-relaxed text-pretty text-muted sm:text-base">{children}</p>}
       </div>
       {aside}
     </header>

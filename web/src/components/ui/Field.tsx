@@ -19,7 +19,7 @@ export function Field({ label, hint, error, className, children }: FieldProps) {
   const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') || undefined
   return (
     <div className={cn('grid gap-1.5', className)}>
-      <label htmlFor={id} className="text-[.8rem] font-bold text-ink/80">{label}</label>
+      <label htmlFor={id} className="text-xs font-bold text-ink/80">{label}</label>
       {isValidElement(children) ? cloneElement(children, { id, 'aria-describedby': describedBy }) : children}
       {hint && <small id={`${id}-hint`} className="text-xs text-muted">{hint}</small>}
       {error && <small id={`${id}-error`} role="alert" className="text-xs font-semibold text-danger">{error}</small>}

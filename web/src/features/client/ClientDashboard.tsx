@@ -350,7 +350,7 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
           </section>
         )}
         {!rescheduleTarget && lastAppointment && bookingStep === 1 && (
-          <button type="button" onClick={repeatLastAppointment} className="group flex w-full animate-fade-up items-center gap-4 rounded-[1.4rem] border-[1.5px] border-dashed border-brand/45 bg-tint p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:border-brand hover:shadow-card">
+          <button type="button" onClick={repeatLastAppointment} className="group flex w-full animate-fade-up items-center gap-4 rounded-card border-[1.5px] border-dashed border-brand/45 bg-tint p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:border-brand hover:shadow-card">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand text-on-brand shadow-glow transition duration-500 group-hover:-rotate-180"><RotateCcw aria-hidden="true" /></span>
             <span className="grid min-w-0 flex-1 gap-0.5">
               <strong className="text-tint-ink">Repetir último atendimento</strong>
@@ -395,7 +395,7 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
                     style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
                     icon={<Scissors />}
                     title={service.name}
-                    hint={<span className="flex items-center justify-between gap-2"><span>{service.duration} min</span><span className="font-mono text-[.8rem] font-semibold text-ink">{formatCurrency(service.price)}</span></span>}
+                    hint={<span className="flex items-center justify-between gap-2"><span>{service.duration} min</span><span className="font-mono text-xs font-semibold text-ink">{formatCurrency(service.price)}</span></span>}
                   />
                 ))}
               </div>
@@ -405,10 +405,10 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
             {bookingStep === 2 && (
               <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
                 <StepFieldset step="02" title="Quando?">
-                  <div className="grid gap-3.5 rounded-[1.4rem] border border-line bg-surface-2 p-4 sm:p-5" data-testid="date-picker">
+                  <div className="grid gap-3.5 rounded-card border border-line bg-surface-2 p-4 sm:p-5" data-testid="date-picker">
                     <p className="flex items-center gap-3.5 rounded-2xl bg-ink px-4 py-3.5 text-paper">
                       <CalendarDays className="size-6 shrink-0 text-brand-light" aria-hidden="true" />
-                      <span className="grid"><strong className="font-serif text-lg font-medium first-letter:uppercase">{date ? formatPickedDate(date) : 'Escolha um dia'}</strong><small className="font-mono text-[.7rem] text-paper/70">{selectedService ? `${selectedService.name} · ${selectedService.duration} min` : 'Duração estimada: —'}</small></span>
+                      <span className="grid"><strong className="font-serif text-lg font-medium first-letter:uppercase">{date ? formatPickedDate(date) : 'Escolha um dia'}</strong><small className="font-mono text-xs text-paper/70">{selectedService ? `${selectedService.name} · ${selectedService.duration} min` : 'Duração estimada: —'}</small></span>
                     </p>
                     <Calendar
                       mode="single"
@@ -434,7 +434,7 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
                     <Notice>Barbeiro mantido na remarcação. Escolha um novo horário disponível.</Notice>
                   ) : loadingBarbers ? (
                     <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="Consultando quem atende nesta data…">
-                      {[0, 1, 2, 3].map((item) => <Skeleton className="h-24 rounded-[1.15rem]" key={item} />)}
+                      {[0, 1, 2, 3].map((item) => <Skeleton className="h-24 rounded-card" key={item} />)}
                       <span className="sr-only">Consultando quem atende nesta data…</span>
                     </div>
                   ) : barbersError ? (
@@ -499,8 +499,8 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
                     onRetry={() => setAvailabilityRevision((revision) => revision + 1)}
                   />
                   {form.scheduledAt && selectedService && (
-                    <div className="relative grid animate-fade-up gap-3 rounded-[1.4rem] border border-line bg-surface-2 p-5" data-testid="booking-summary">
-                      <div className="flex items-center justify-between gap-3"><span className="font-mono text-[.66rem] font-semibold tracking-[.12em] text-muted uppercase">Resumo</span><Badge tone="success">{rescheduleTarget ? 'Remarcação' : 'Quase lá'}</Badge></div>
+                    <div className="relative grid animate-fade-up gap-3 rounded-card border border-line bg-surface-2 p-5" data-testid="booking-summary">
+                      <div className="flex items-center justify-between gap-3"><span className="text-xs font-semibold text-muted">Resumo</span><Badge tone="success">{rescheduleTarget ? 'Remarcação' : 'Quase lá'}</Badge></div>
                       <strong className="font-serif text-2xl font-medium">{selectedService.name}</strong>
                       <span className="text-sm text-muted">com {form.barberId === 'any' ? 'o primeiro barbeiro livre' : (datedBarbers.find((barber) => barber.id === form.barberId)?.name ?? rescheduleTarget?.barber.name ?? 'barbeiro escolhido')} · {selectedService.duration} min</span>
                       <span className="-mx-5 border-t-2 border-dashed border-line" aria-hidden="true" />
@@ -543,7 +543,7 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
             <details className={cn(cardStyles, 'rounded-xl border-dashed text-xs text-muted [&_summary]:cursor-pointer [&_summary]:text-sm [&_summary]:font-bold [&_summary]:text-ink')}>
               <summary>Ver histórico ({history.length})</summary>
               {history.map((item) => (
-                <div className="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1 [&_p]:m-0 [&>strong]:col-start-2 [&>strong]:text-[.68rem] [&>strong]:text-danger" data-testid="history-item" key={item.id}>
+                <div className="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1 [&_p]:m-0 [&>strong]:col-start-2 [&>strong]:text-xs [&>strong]:text-danger" data-testid="history-item" key={item.id}>
                   <StatusBadge status={item.status} />
                   <p>{formatDate(item.scheduledAt)} · {item.service.name}</p>
                   {item.paymentStatus === 'REFUNDED' && <strong>Pagamento estornado</strong>}

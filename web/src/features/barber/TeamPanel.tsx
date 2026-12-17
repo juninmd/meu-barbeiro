@@ -128,7 +128,7 @@ export function TeamPanel({ barbershop, currentUserId }: TeamPanelProps) {
       <Card>
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <p className="mb-1 text-[.72rem] font-extrabold tracking-[.14em] text-brand-deep uppercase">Quem atende</p>
+            <p className="mb-1 text-xs font-semibold text-brand-deep">Quem atende</p>
             <h2 className="font-serif text-2xl">Equipe</h2>
           </div>
           <Badge tone={limitReached ? 'warning' : 'neutral'}>{team.limits.used}/{limit ?? '∞'}</Badge>

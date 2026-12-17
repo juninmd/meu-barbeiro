@@ -58,8 +58,8 @@ export function DailyClosing({ barbershop }: DailyClosingProps) {
         eyebrow="Caixa realizado" title="Fechamento" id="closing-title"
         aside={(
           <form className="flex w-full flex-wrap items-end gap-3 sm:w-auto" onSubmit={submit}>
-            <label className="grid flex-1 gap-1 text-[.66rem] font-extrabold tracking-wide text-muted uppercase">De<Input aria-label="Início do fechamento" type="date" value={range.from} onChange={(event) => setRange({ ...range, from: event.target.value })} required /></label>
-            <label className="grid flex-1 gap-1 text-[.66rem] font-extrabold tracking-wide text-muted uppercase">Até<Input aria-label="Fim do fechamento" type="date" value={range.to} onChange={(event) => setRange({ ...range, to: event.target.value })} required /></label>
+            <label className="grid flex-1 gap-1 text-xs font-semibold text-muted">De<Input aria-label="Início do fechamento" type="date" value={range.from} onChange={(event) => setRange({ ...range, from: event.target.value })} required /></label>
+            <label className="grid flex-1 gap-1 text-xs font-semibold text-muted">Até<Input aria-label="Fim do fechamento" type="date" value={range.to} onChange={(event) => setRange({ ...range, to: event.target.value })} required /></label>
             <Button type="submit" variant="dark" loading={busy} className="max-sm:w-full"><CalendarRange aria-hidden="true" /> {busy ? 'Fechando…' : 'Consultar'}</Button>
           </form>
         )}

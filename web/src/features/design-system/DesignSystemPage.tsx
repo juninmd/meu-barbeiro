@@ -60,10 +60,10 @@ export function DesignSystemPage() {
           <div className="grid gap-5">
             {swatches.map((group) => (
               <div key={group.title}>
-                <p className="mb-2 text-xs font-extrabold tracking-wider text-muted uppercase">{group.title}</p>
+                <p className="mb-2 text-xs font-semibold text-muted">{group.title}</p>
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
                   {group.items.map((item) => (
-                    <div key={item.name} className={cn('grid h-20 content-end rounded-xl border border-black/5 p-2 text-[.68rem] font-bold', item.className, dark.has(item.name) ? 'text-white' : 'text-[#11131d]')}>{item.name}</div>
+                    <div key={item.name} className={cn('grid h-20 content-end rounded-xl border border-black/5 p-2 text-xs font-bold', item.className, dark.has(item.name) ? 'text-white' : 'text-[#11131d]')}>{item.name}</div>
                   ))}
                 </div>
               </div>
@@ -77,7 +77,7 @@ export function DesignSystemPage() {
             <p className="font-serif text-4xl leading-tight tracking-tight">Seu melhor corte começa antes da cadeira.</p>
             <p className="font-serif text-2xl">Agenda e disponibilidade</p>
             <p className="max-w-prose leading-relaxed text-ink/80">Texto de apoio em Geist 16px, entrelinha confortável. Agendamentos sem conversa perdida, horários sob controle e uma experiência à altura do seu trabalho.</p>
-            <p className="text-[.72rem] font-extrabold tracking-[.18em] text-brand-deep uppercase">Eyebrow · rótulo de seção</p>
+            <p className="text-xs font-semibold text-brand-deep">Eyebrow · rótulo de seção</p>
             <p className="text-3xl font-semibold tabular-nums">R$ 1.284,50 <span className="text-sm font-medium text-muted">números tabulares</span></p>
           </Card>
         </Section>
@@ -167,10 +167,10 @@ export function DesignSystemPage() {
             <article className="grid gap-0.5 rounded-2xl border border-line bg-surface p-5 shadow-sm">
               <span className="mb-2 grid size-10 place-items-center rounded-xl bg-linear-to-br from-cobalt-100 to-cobalt-200 text-brand-deep"><Sparkles className="size-5" aria-hidden="true" /></span>
               <strong className="font-serif text-4xl leading-none font-medium tabular-nums">128</strong>
-              <span className="text-[.78rem] font-bold text-muted">Cortes no mês</span>
+              <span className="text-xs font-bold text-muted">Cortes no mês</span>
             </article>
             <div className="grid gap-2 rounded-2xl bg-linear-to-br from-porcelain-900 to-porcelain-800 p-6 text-chrome-ink shadow-lg">
-              <p className="text-[.72rem] font-extrabold tracking-[.18em] text-cobalt-300 uppercase">Destaque</p>
+              <p className="text-xs font-semibold text-cobalt-300">Destaque</p>
               <p className="font-serif text-2xl">Cartão fidelidade</p>
               <p className="text-sm text-muted/40">Faltam 3 visitas para o próximo prêmio.</p>
             </div>

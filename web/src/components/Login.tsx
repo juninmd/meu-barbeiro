@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, CalendarCheck, Eye, EyeOff, Lock, Mail, Scissors, ShieldCheck, Store, UserRound } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage, mockEnabled, repository, tenantSlug } from '../lib/repository'
 import { loginSchema, registerSchema } from '../lib/schemas'
@@ -105,12 +105,12 @@ export function Login({ onAuthenticated, onBack }: LoginProps) {
   return (
     <main className="grid min-h-screen bg-chrome lg:grid-cols-[1.1fr_.9fr]">
       <section className="relative flex flex-col justify-between gap-3 overflow-hidden bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--amber)_70%,transparent),transparent_60%),radial-gradient(circle_at_0%_100%,color-mix(in_oklab,var(--amber)_22%,transparent),transparent_40%),linear-gradient(160deg,#0c0d14,#141728)] px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-5 text-chrome-ink before:pointer-events-none before:absolute before:inset-0 before:bg-[repeating-linear-gradient(120deg,transparent_0_23px,#fff_24px,transparent_25px)] before:opacity-10 lg:gap-8 lg:p-16" aria-labelledby="login-title">
-        <div className="relative flex items-center gap-3 text-xs font-extrabold tracking-[.12em] uppercase">
+        <div className="relative flex items-center gap-3 text-xs font-semibold">
           <span className="barber-pole h-9 w-3.5 rounded-full ring-1 ring-white/30" aria-hidden="true" /><span className="grid size-11 place-items-center rounded-full border border-white/20 bg-white/5 text-brand-light"><Scissors aria-hidden="true" /></span>
           Meu Barbeiro
         </div>
         <div className="relative max-w-2xl">
-          <p className="mb-2 hidden font-mono text-[.72rem] font-semibold tracking-[.16em] text-brand-light uppercase lg:block">Agenda cheia. Rotina leve.</p>
+          <p className="mb-2 hidden text-xs font-semibold text-brand-light lg:block">Agenda cheia. Rotina leve.</p>
           <h1 id="login-title" className="animate-fade-up font-serif text-[2rem] leading-[1] font-medium tracking-tight lg:mb-5 lg:text-8xl lg:leading-[.9]">Seu melhor corte começa antes da cadeira.</h1>
           <p className="mt-4 hidden max-w-lg text-lg leading-relaxed text-chrome-ink/70 lg:block">
             Agendamentos sem conversa perdida, horários sob controle e uma experiência à altura do seu trabalho.
@@ -123,11 +123,11 @@ export function Login({ onAuthenticated, onBack }: LoginProps) {
             ))}
           </ul>
         </div>
-        <div className="relative hidden w-fit rotate-[-2deg] gap-3 rounded-[1.4rem] border border-white/15 bg-white/[.07] p-5 shadow-[0_40px_80px_-30px_#000] backdrop-blur-xl motion-safe:animate-[float_6s_ease-in-out_infinite] lg:grid" aria-hidden="true">
-          <span className="flex items-center gap-2 font-mono text-[.68rem] tracking-[.12em] text-chrome-ink/60 uppercase"><span className="live-dot" /> Hoje</span>
+        <div className="relative hidden w-fit rotate-[-2deg] gap-3 rounded-card border border-white/15 bg-white/[.07] p-5 shadow-[0_40px_80px_-30px_#000] backdrop-blur-xl motion-safe:animate-[float_6s_ease-in-out_infinite] lg:grid" aria-hidden="true">
+          <span className="flex items-center gap-2 text-xs text-chrome-ink/60"><span className="live-dot" /> Hoje</span>
           <strong className="font-serif text-2xl font-medium">8 horários organizados</strong>
           <span className="h-px border-t-2 border-dashed border-white/15" />
-          <small className="font-mono text-[.72rem] tracking-[.12em] text-chrome-ink/60 uppercase">Sem papel · Sem conflito</small>
+          <small className="text-xs text-chrome-ink/60">Sem papel · Sem conflito</small>
         </div>
       </section>
 
@@ -207,22 +207,22 @@ export function Login({ onAuthenticated, onBack }: LoginProps) {
               <Field label="WhatsApp"><Input value={guestPhone} onChange={(event) => setGuestPhone(event.target.value)} inputMode="tel" placeholder="(11) 99999-9999" minLength={8} maxLength={30} required autoComplete="tel" /></Field>
               {guestError && <p className="text-xs font-semibold text-danger-ink" role="alert">{guestError}</p>}
               <Button type="submit" variant="dark" block loading={guestBusy}>Continuar com meu WhatsApp</Button>
-              <small className="text-[.68rem] text-muted">O número identifica seus horários. Sem senha.</small>
+              <small className="text-xs text-muted">O número identifica seus horários. Sem senha.</small>
             </form>
           )}
 
           {mockEnabled && (
             <div className="mt-2">
-              <Divider>ambiente de demonstração</Divider>
-              <p className="mb-3.5 text-[.8rem] leading-normal text-muted">Toque para preencher uma conta de teste. O perfil é definido pelo cadastro, não por uma escolha na tela.</p>
+              <Divider>Ambiente de demonstração</Divider>
+              <p className="mb-3.5 text-xs leading-normal text-muted">Toque para preencher uma conta de teste. O perfil é definido pelo cadastro, não por uma escolha na tela.</p>
               <div className="grid gap-2.5 sm:grid-cols-3">
                 {demoAccounts.map((account) => (
                   <button
                     type="button" key={account.label} onClick={() => fillDemo(account)}
-                    className="grid min-h-11 grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 rounded-xl border border-dashed border-control bg-surface p-3 text-left transition hover:-translate-y-0.5 hover:border-solid hover:border-brand hover:shadow-sm sm:grid-cols-1 sm:items-start sm:justify-items-start [&_svg]:size-[1.1rem] [&_svg]:text-brand-deep"
+                    className="grid min-h-11 grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 rounded-xl border border-dashed border-control bg-surface p-3 text-left transition hover:-translate-y-0.5 hover:border-solid hover:border-brand hover:shadow-sm sm:grid-cols-1 sm:items-start [&_svg]:size-[1.1rem] [&_svg]:text-brand-deep"
                   >
                     {account.icon}
-                    <span className="grid min-w-0"><strong className="text-[.82rem]">{account.label}</strong><small className="truncate text-[.66rem] text-muted">{account.hint}</small></span>
+                    <span className="grid min-w-0"><strong className="text-sm">{account.label}</strong><small className="text-xs text-muted [overflow-wrap:anywhere]">{account.hint.split('@').map((part, index) => index === 0 ? part : <Fragment key={index}><wbr />@{part}</Fragment>)}</small></span>
                   </button>
                 ))}
               </div>
@@ -240,7 +240,7 @@ export function Login({ onAuthenticated, onBack }: LoginProps) {
 
 function Divider({ children }: { children: React.ReactNode }) {
   return (
-    <div className="my-5 flex items-center gap-3 text-[.68rem] font-bold tracking-[.11em] text-muted uppercase before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+    <div className="my-5 flex items-center gap-3 text-xs font-semibold text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
       <span>{children}</span>
     </div>
   )

@@ -52,7 +52,7 @@ export function PackagesPanel({ services }: { services: Service[] }) {
   return (
     <Card as="section" aria-labelledby="packages-title" className="grid gap-6">
       <div>
-        <p className="mb-1 flex items-center gap-2 text-[.72rem] font-extrabold tracking-[.18em] text-brand-deep uppercase"><PackageOpen className="size-4" aria-hidden="true" /> Pacotes pré-pagos</p>
+        <p className="mb-1 flex items-center gap-2 text-xs font-semibold text-brand-deep"><PackageOpen className="size-4" aria-hidden="true" /> Pacotes pré-pagos</p>
         <h2 id="packages-title" className="font-serif text-2xl font-medium tracking-tight">Pacotes de sessões</h2>
         <p className="mt-1 text-muted">Ex.: 5 cortes por um preço fechado. Venda para o cliente no balcão e dê baixa a cada atendimento na ficha dele (aba Clientes).</p>
       </div>

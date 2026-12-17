@@ -5,7 +5,25 @@
  * Sonido na camada `sonido`: vence os componentes antigos do app, mas perde
  * para as utilities Tailwind de cada tela (alvos de toque, largura, espaçamento).
  */
-@import "@juninmd/sonido/styles.css" layer(sonido);
+/*
+ * Só o CSS dos componentes do Sonido que o app usa (base + um arquivo por componente; cada
+ * arquivo já traz o CSS das peças internas). O styles.css completo tinha ~450 kB.
+ * Usou um componente novo do Sonido? Importe o CSS dele aqui; src/styles/sonido-css.test.ts avisa.
+ */
+@import "@juninmd/sonido/css/base.css" layer(sonido);
+@import "@juninmd/sonido/css/Alert.css" layer(sonido);
+@import "@juninmd/sonido/css/Avatar.css" layer(sonido);
+@import "@juninmd/sonido/css/Badge.css" layer(sonido);
+@import "@juninmd/sonido/css/Button.css" layer(sonido);
+@import "@juninmd/sonido/css/CommandPalette.css" layer(sonido);
+@import "@juninmd/sonido/css/EmptyState.css" layer(sonido);
+@import "@juninmd/sonido/css/Kbd.css" layer(sonido);
+@import "@juninmd/sonido/css/Rating.css" layer(sonido);
+@import "@juninmd/sonido/css/Skeleton.css" layer(sonido);
+@import "@juninmd/sonido/css/StatTile.css" layer(sonido);
+@import "@juninmd/sonido/css/Tabs.css" layer(sonido);
+@import "@juninmd/sonido/css/TextField.css" layer(sonido);
+@import "@juninmd/sonido/css/Tooltip.css" layer(sonido);
 @import "./styles/sonido-bridge.css" layer(sonido);
 
 /*
@@ -54,9 +72,18 @@
   --color-info-600: #2f5fbf;
   --color-danger-solid: #cc2338;
 
+  /* Escala de texto: o menor corpo é 13px (rótulos, legendas, abas do celular). Rótulos em
+   * caixa normal, sem caixa-alta espaçada: leem melhor e não "gritam" no painel. */
+  --text-xs: .8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: .875rem;
+  --text-sm--line-height: 1.25rem;
+
   --radius-md: .875rem;
   --radius-lg: 1.25rem;
   --radius-xl: 1.75rem;
+  /* Cartões, painéis e folhas: um raio só no app inteiro. */
+  --radius-card: 1.4rem;
 
   --shadow-xs: 0 1px 2px #11131d0d;
   --shadow-sm: 0 1px 2px #11131d0f, 0 2px 6px #11131d0a;

@@ -30,7 +30,7 @@ export function BookingLinkCard({ barbershop }: { barbershop: Barbershop }) {
     <Card as="section" aria-labelledby="booking-link-title" className="grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
       <div className="grid gap-4">
         <div>
-          <p className="mb-1 flex items-center gap-2 text-[.72rem] font-extrabold tracking-[.18em] text-brand-deep uppercase"><QrCode className="size-4" aria-hidden="true" /> Divulgação</p>
+          <p className="mb-1 flex items-center gap-2 text-xs font-semibold text-brand-deep"><QrCode className="size-4" aria-hidden="true" /> Divulgação</p>
           <h2 id="booking-link-title" className="font-serif text-2xl font-medium tracking-tight">Seu link de agendamento</h2>
           <p className="mt-1 text-muted">Página pública com serviços, equipe, horários e avaliações. O cliente agenda sem precisar de ligação.</p>
         </div>

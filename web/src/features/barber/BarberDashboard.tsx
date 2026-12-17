@@ -13,7 +13,7 @@ import { Badge } from '../../components/ui/Badge'
 import { BookingLinkCard } from './BookingLinkCard'
 import { PackagesPanel } from './PackagesPanel'
 import { ReviewsPanel } from './ReviewsPanel'
-import { formatCurrency } from '../../lib/format'
+import { capitalizeFirst, formatCurrency } from '../../lib/format'
 import { errorMessage, repository } from '../../lib/repository'
 import type { Appointment, AppointmentStatus, Barber, Barbershop, NewService, Product, Service, User } from '../../types'
 import { AppointmentCalendar } from './AppointmentCalendar'
@@ -194,7 +194,7 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
     <article className={cn('grid', compact ? 'grid-cols-1 gap-0.5 sm:grid-cols-[72px_minmax(0,1fr)] sm:gap-4' : 'min-h-36 grid-cols-[48px_1px_minmax(0,1fr)] gap-2.5 sm:grid-cols-[60px_1px_minmax(0,1fr)] sm:gap-4')} key={appointment.id}>
       <time className={cn('flex flex-col items-end', compact && 'max-sm:flex-row max-sm:items-baseline max-sm:gap-2')}>
         <strong className="font-mono text-lg font-semibold">{timeOf(appointment.scheduledAt)}</strong>
-        <small className="font-mono text-[.62rem] text-muted uppercase">{new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(appointment.scheduledAt))}</small>
+        <small className="text-xs text-muted">{new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(appointment.scheduledAt))}</small>
       </time>
       {!compact && <div className="relative h-full bg-line before:absolute before:top-1.5 before:-left-1 before:size-2.5 before:rounded-full before:bg-brand before:ring-4 before:ring-brand/20 before:animate-[live_2.4s_ease-in-out_infinite]" aria-hidden="true" />}
       <div className={cn('min-w-0 [&_p]:mb-1.5 [&_p]:flex [&_p]:flex-wrap [&_p]:items-center [&_p]:gap-1.5 [&_p]:text-xs [&_p]:text-muted', !compact && 'pb-7')}>
@@ -202,8 +202,8 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
         <h3 className={cn('font-serif text-xl font-medium', compact ? 'mt-2 mb-1' : 'mt-3 mb-1.5')}>{appointment.user.name}</h3>
         <p><Scissors aria-hidden="true" /> {appointment.service.name} · {appointment.service.duration} min</p>
         {!compact && <p className="reminder-note">{reminderStatus(appointment)}</p>}
-        {(appointment.user.noShowCount ?? 0) > 0 && <p className="mt-1.5 text-[.82rem] font-bold text-muted">Histórico: {appointment.user.noShowCount} falta(s) nesta barbearia</p>}
-        {appointment.depositRetained && <p className="mt-1.5 text-[.82rem] font-bold text-muted">Sinal pago retido</p>}
+        {(appointment.user.noShowCount ?? 0) > 0 && <p className="mt-1.5 text-sm font-bold text-muted">Histórico: {appointment.user.noShowCount} falta(s) nesta barbearia</p>}
+        {appointment.depositRetained && <p className="mt-1.5 text-sm font-bold text-muted">Sinal pago retido</p>}
         <div className={cn('flex flex-wrap gap-2.5', compact ? 'mt-2' : 'mt-3')}>
           {!compact && <button className={buttonStyles({ variant: 'ghost', size: 'sm' })} type="button" onClick={() => setProfileCustomerId((current) => current === appointment.userId ? null : appointment.userId)}>{profileCustomerId === appointment.userId ? 'Fechar ficha' : 'Abrir ficha'}</button>}
           {appointment.status === 'PENDING' && <button className={buttonStyles({ variant: 'primary', size: 'sm' })} disabled={busy} onClick={() => changeStatus(appointment.id, 'CONFIRMED')}><Check aria-hidden="true" /> Confirmar</button>}
@@ -226,21 +226,21 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
       {section === 'hoje' && (
         <>
           <PageHeading
-            eyebrow={<><Scissors aria-hidden="true" /> {new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(new Date())}</>}
+            eyebrow={<><Scissors aria-hidden="true" /> {capitalizeFirst(new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(new Date()))}</>}
             title="A cadeira está pronta."
             aside={(
-              <time className="grid shrink-0 justify-items-center rounded-2xl border border-line bg-surface px-3 py-2 text-ink uppercase shadow-sm">
+              <time className="grid shrink-0 justify-items-center rounded-2xl border border-line bg-surface px-3 py-2 text-ink shadow-sm">
                 <strong className="font-serif text-[2.4rem] leading-[.85] font-medium sm:text-[3.2rem]">{new Date().getDate()}</strong>
-                <span className="font-mono text-[.66rem] font-semibold tracking-[.12em] text-pole-ink">{new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(new Date())}</span>
+                <span className="text-xs font-semibold text-pole-ink">{capitalizeFirst(new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(new Date()))}</span>
               </time>
             )}
           />
           {canManageBarbershop && <OnboardingChecklist />}
           <div className="grid items-start gap-5 lg:grid-cols-2">
-          <section className="relative grid animate-fade-up gap-4 overflow-hidden rounded-[1.6rem] bg-ink p-5 text-paper shadow-card sm:p-6" aria-labelledby="next-client-title">
+          <section className="relative grid animate-fade-up gap-4 overflow-hidden rounded-card bg-ink p-5 text-paper shadow-card sm:p-6" aria-labelledby="next-client-title">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="mb-1 flex items-center gap-2 font-mono text-[.66rem] font-semibold tracking-[.14em] text-paper/65 uppercase">{nextToday ? <><span className="live-dot" aria-hidden="true" /> {new Date(nextToday.scheduledAt).getTime() <= Date.now() + 15 * 60_000 ? 'Agora' : 'Na sequência'} · {timeOf(nextToday.scheduledAt)}</> : 'Na sequência'}</p>
+                <p className="mb-1 flex items-center gap-2 text-xs font-semibold text-paper/65">{nextToday ? <><span className="live-dot" aria-hidden="true" /> {new Date(nextToday.scheduledAt).getTime() <= Date.now() + 15 * 60_000 ? 'Agora' : 'Na sequência'} · {timeOf(nextToday.scheduledAt)}</> : 'Na sequência'}</p>
                 <h2 id="next-client-title" className="font-serif text-lg font-medium text-paper/80">{nextToday ? 'Próximo cliente' : 'Agenda livre agora'}</h2>
               </div>
               <Badge appearance="count" className="bg-paper/10 text-paper">{remainingToday.length}</Badge>
@@ -269,17 +269,24 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
               description={nextAppointment ? `Próximo dia com agenda: ${new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(new Date(nextAppointment.scheduledAt))}.` : 'Novos agendamentos aparecerão aqui.'}
             />}
           </section>
-          <WalkInQueuePanel canCall callerBarberId={barbershop?.membershipRole === 'BARBER' ? currentUser.id : undefined} onCalled={refreshAfterQueueCall} refreshKey={queueRevision} />
+          <WalkInQueuePanel
+            canCall
+            callerBarberId={barbershop?.membershipRole === 'BARBER' ? currentUser.id : undefined}
+            onCalled={refreshAfterQueueCall}
+            refreshKey={queueRevision}
+            // No celular o encaixe fica aqui, junto da fila: um botão flutuante sobre a barra de abas cobria o conteúdo.
+            action={barbershop && <Button size="sm" className="min-[901px]:hidden" onClick={() => setWalkInOpen(true)}><Plus aria-hidden="true" /> Encaixe</Button>}
+          />
           </div>
           {nextToday && profileCustomerId === nextToday.userId && <CustomerProfileCard userId={nextToday.userId} />}
-          <section className="grid animate-fade-up grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-[1.4rem] border border-line bg-surface p-3.5 shadow-card sm:gap-6 sm:p-5" aria-label="Resumo da agenda">
+          <section className="grid animate-fade-up grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-card border border-line bg-surface p-3.5 shadow-card sm:gap-6 sm:p-5" aria-label="Resumo da agenda">
             <ProgressRing value={expectedToday > 0 ? revenue / expectedToday : 0} size={84}>
               <strong className="font-mono text-base font-semibold">{expectedToday > 0 ? Math.round((revenue / expectedToday) * 100) : 0}%</strong>
             </ProgressRing>
             <div className="grid min-w-0 gap-2.5">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="text-xs text-muted">Entrou hoje</span>
-                <span className="font-mono text-[.7rem] text-muted">previsto {formatCurrency(expectedToday)}</span>
+                <span className="font-mono text-xs text-muted">previsto {formatCurrency(expectedToday)}</span>
               </div>
               <strong className="-mt-2 font-serif text-[1.9rem] leading-none font-medium tabular-nums">{formatCurrency(revenue)}</strong>
               <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
@@ -297,7 +304,7 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
                   const isNow = appointment.id === nextToday?.id
                   return (
                     <li key={appointment.id} className="grid gap-2">
-                      {isNow && <span className="flex items-center gap-2 font-mono text-[.64rem] font-semibold tracking-[.12em] text-pole-ink uppercase after:h-0.5 after:flex-1 after:rounded-full after:bg-pole" aria-hidden="true">agora</span>}
+                      {isNow && <span className="flex items-center gap-2 text-xs font-semibold text-pole-ink after:h-0.5 after:flex-1 after:rounded-full after:bg-pole" aria-hidden="true">agora</span>}
                       <div className={cn('grid grid-cols-[3.4rem_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-line bg-surface-2 px-3.5 py-2.5 transition', appointment.status === 'DONE' && 'opacity-55', isNow && 'border-brand bg-tint')}>
                         <time className="font-mono text-sm font-semibold">{timeOf(appointment.scheduledAt)}</time>
                         <span className="grid min-w-0"><strong className={cn('truncate text-sm', appointment.status === 'DONE' && 'line-through')}>{appointment.user.name}</strong><small className="truncate text-xs text-muted">{appointment.service.name}</small></span>
@@ -313,7 +320,7 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
             <button
               type="button"
               onClick={() => setWalkInOpen(true)}
-              className="fixed right-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-30 flex min-h-14 items-center gap-2 rounded-[18px] bg-brand px-5 font-semibold text-on-brand shadow-glow transition duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] hover:scale-105 hover:-rotate-2 active:scale-95 min-[901px]:right-8 min-[901px]:bottom-8"
+              className="fixed right-8 bottom-8 z-30 flex min-h-14 items-center gap-2 rounded-[18px] bg-brand px-5 font-semibold text-on-brand shadow-glow transition duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] hover:scale-105 hover:-rotate-2 active:scale-95 max-[900px]:hidden"
             >
               <Plus aria-hidden="true" /> Encaixe
             </button>
@@ -396,7 +403,7 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
             {services.length === 0 && <p className="text-sm text-muted">Nenhum serviço cadastrado. Adicione o primeiro serviço abaixo.</p>}
             {services.map((service) => (
               <article className="flex items-center justify-between gap-2 border-b border-line py-3.5" key={service.id}>
-                <div className="grid gap-0.5"><strong className="text-[.88rem]">{service.name}</strong><span className="text-xs text-muted">{service.duration} min · {formatCurrency(service.price)}</span></div>
+                <div className="grid gap-0.5"><strong className="text-sm">{service.name}</strong><span className="text-xs text-muted">{service.duration} min · {formatCurrency(service.price)}</span></div>
                 {canManageBarbershop && (
                   <IconButton tone="subtle" disabled={busy} onClick={() => {
                     setMessage(null)
@@ -498,9 +505,9 @@ interface MetricProps {
 function Metric({ icon, label, value, note, alert = false }: MetricProps) {
   return (
     <article className={cn('grid min-w-0 gap-0.5 rounded-xl px-2.5 py-2 tabular-nums transition sm:px-3.5 sm:py-2.5', alert ? 'bg-warn-soft text-warn' : 'bg-surface-2')}>
-      <span className="flex items-center gap-1 truncate text-[.66rem] font-semibold [&_svg]:size-3 sm:text-xs" aria-hidden="false"><span aria-hidden="true" className="contents">{icon}</span>{label}</span>
+      <span className="flex items-center gap-1 truncate text-xs font-semibold [&_svg]:size-3 sm:text-xs" aria-hidden="false"><span aria-hidden="true" className="contents">{icon}</span>{label}</span>
       <strong className="font-mono text-lg leading-tight font-semibold sm:text-xl">{value}</strong>
-      <small className="truncate text-[.6rem] text-muted sm:text-[.66rem]">{note}</small>
+      <small className="truncate text-xs text-muted sm:text-xs">{note}</small>
     </article>
   )
 }

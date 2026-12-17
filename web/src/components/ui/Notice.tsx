@@ -20,7 +20,7 @@ export function Notice({ tone = 'info', className, children }: NoticeProps) {
 }
 
 export function Eyebrow({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn('mb-1 flex items-center gap-2 font-mono text-[.68rem] font-semibold tracking-[.14em] text-muted uppercase before:h-0.5 before:w-4 before:shrink-0 before:rounded-full before:bg-pole [&_svg]:size-3.5 [&_svg]:text-brand-deep', className)} {...props} />
+  return <p className={cn('mb-1 flex items-center gap-2 text-xs font-semibold text-muted before:h-0.5 before:w-4 before:shrink-0 before:rounded-full before:bg-pole [&_svg]:size-3.5 [&_svg]:text-brand-deep', className)} {...props} />
 }
 
 export function SectionHeading({ eyebrow, title, id, aside, className }: { eyebrow: string; title: string; id: string; aside?: React.ReactNode; className?: string }) {

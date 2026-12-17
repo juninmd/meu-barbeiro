@@ -43,7 +43,7 @@ export function ConfirmDialog({
         onEscapeKeyDown={(event) => { if (busy) event.preventDefault() }}
         onInteractOutside={(event) => { if (busy) event.preventDefault() }}
       >
-        <p className="mb-2 text-[.72rem] font-extrabold tracking-[.16em] text-brand-deep uppercase">{eyebrow}</p>
+        <p className="mb-2 text-xs font-semibold text-brand-deep">{eyebrow}</p>
         <DialogTitle className="mb-3 font-serif text-3xl leading-tight font-medium tracking-tight">{title}</DialogTitle>
         <DialogDescription className="leading-relaxed text-muted">{description}</DialogDescription>
         {children && <div className="mt-4 grid gap-3 [&_label]:grid [&_label]:gap-1.5 [&_label]:text-sm [&_label]:font-bold [&_textarea]:min-h-24 [&_textarea]:rounded-xl [&_textarea]:border [&_textarea]:border-bone-400 [&_textarea]:bg-surface [&_textarea]:p-3 [&_textarea]:text-base [&_textarea]:font-normal">{children}</div>}

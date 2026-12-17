@@ -115,7 +115,7 @@ export function SubscriptionPanel({ barbershop, onRefresh }: SubscriptionPanelPr
       <Card>
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="mb-1 text-[.72rem] font-extrabold tracking-[.14em] text-brand-deep uppercase">Sua conta no Meu Barbeiro</p>
+            <p className="mb-1 text-xs font-semibold text-brand-deep">Sua conta no Meu Barbeiro</p>
             <h2 className="font-serif text-2xl">Assinatura</h2>
           </div>
           <Badge tone={stateTone[subscription.state]}>{stateLabel[subscription.state]}</Badge>
@@ -125,22 +125,22 @@ export function SubscriptionPanel({ barbershop, onRefresh }: SubscriptionPanelPr
 
         <dl className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-line bg-surface-2 p-3">
-            <dt className="text-[.62rem] font-black tracking-[.08em] text-muted uppercase">Plano atual</dt>
+            <dt className="text-xs font-semibold text-muted">Plano atual</dt>
             <dd className="font-serif text-lg">{subscription.planName}</dd>
             <dd className="text-xs text-muted">{formatCurrency(subscription.monthlyFeeCents / 100)}/mês</dd>
           </div>
           <div className="rounded-xl border border-line bg-surface-2 p-3">
-            <dt className="text-[.62rem] font-black tracking-[.08em] text-muted uppercase">Teste grátis</dt>
+            <dt className="text-xs font-semibold text-muted">Teste grátis</dt>
             <dd className="font-serif text-lg">{subscription.trialDaysLeft > 0 ? `${subscription.trialDaysLeft} dia${subscription.trialDaysLeft === 1 ? '' : 's'}` : '—'}</dd>
             <dd className="text-xs text-muted">{subscription.trialEndsAt ? `até ${new Date(subscription.trialEndsAt).toLocaleDateString('pt-BR')}` : 'sem teste ativo'}</dd>
           </div>
           <div className="rounded-xl border border-line bg-surface-2 p-3">
-            <dt className="text-[.62rem] font-black tracking-[.08em] text-muted uppercase">Recebimentos</dt>
+            <dt className="text-xs font-semibold text-muted">Recebimentos</dt>
             <dd className="font-serif text-lg">{data.mercadoPagoConnected ? 'Conectado' : 'Não conectado'}</dd>
             <dd className="text-xs text-muted">{data.mercadoPagoConnected ? 'Sinal cai na sua conta' : 'Conecte em Ajustes'}</dd>
           </div>
           <div className="rounded-xl border border-line bg-surface-2 p-3">
-            <dt className="text-[.62rem] font-black tracking-[.08em] text-muted uppercase">E-mail de cobrança</dt>
+            <dt className="text-xs font-semibold text-muted">E-mail de cobrança</dt>
             <dd className="truncate text-sm font-bold">{data.billingEmail ?? 'sem e-mail'}</dd>
             <dd className="text-xs text-muted">Mercado Pago</dd>
           </div>
@@ -161,7 +161,7 @@ export function SubscriptionPanel({ barbershop, onRefresh }: SubscriptionPanelPr
             const current = plan.id === subscription.plan
             return (
               <article key={plan.id} className={`relative flex flex-col gap-2 rounded-2xl border p-4 ${selected === plan.id ? 'border-brand shadow-card' : 'border-line'} ${plan.recommended ? 'bg-surface' : 'bg-surface-2'}`}>
-                {plan.recommended && <span className="absolute -top-3 left-4 rounded-full bg-brand px-2 py-0.5 text-[.6rem] font-black tracking-[.08em] text-on-brand uppercase">Mais escolhido</span>}
+                {plan.recommended && <span className="absolute -top-3 left-4 rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-on-brand">Mais escolhido</span>}
                 <h3 className="font-serif text-xl">{plan.name}</h3>
                 <p className="min-h-[2.4em] text-xs text-muted">{plan.tagline}</p>
                 <strong className="font-serif text-2xl">{formatCurrency(plan.monthlyFeeCents / 100)}<small className="font-sans text-xs font-normal text-muted">/mês</small></strong>

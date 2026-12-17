@@ -258,7 +258,7 @@ export function BarbershopSettings({ barbershop, onRefresh }: BarbershopSettings
                   <Input className={time} aria-label={`Abertura ${day}`} type="time" value={hour.opensAt} disabled={!hour.enabled} onChange={(event) => patchHour(index, { opensAt: event.target.value })} />
                   <span className="text-xs text-muted">até</span>
                   <Input className={time} aria-label={`Fechamento ${day}`} type="time" value={hour.closesAt} disabled={!hour.enabled} onChange={(event) => patchHour(index, { closesAt: event.target.value })} />
-                  <span className="col-span-3 text-xs font-bold text-muted uppercase">almoço</span>
+                  <span className="col-span-3 text-xs font-semibold text-muted">almoço</span>
                   <Input className={time} aria-label={`Início do almoço ${day}`} type="time" value={hour.breakStartsAt || ''} disabled={!hour.enabled} onChange={(event) => patchHour(index, { breakStartsAt: event.target.value || null })} />
                   <span className="text-xs text-muted">até</span>
                   <Input className={time} aria-label={`Fim do almoço ${day}`} type="time" value={hour.breakEndsAt || ''} disabled={!hour.enabled} onChange={(event) => patchHour(index, { breakEndsAt: event.target.value || null })} />
@@ -366,7 +366,7 @@ function BillingCard({ icon, label, value, children }: { icon: React.ReactNode; 
   return (
     <article className="grid content-start gap-2 rounded-2xl border border-line bg-surface p-5 text-sm text-muted [&_svg]:size-5 [&_svg]:text-brand-deep">
       {icon}
-      <span className="text-[.68rem] font-extrabold tracking-wide uppercase">{label}</span>
+      <span className="text-xs font-semibold">{label}</span>
       <strong className="font-serif text-2xl font-medium text-ink">{value}</strong>
       {children}
     </article>

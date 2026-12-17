@@ -28,7 +28,7 @@ export function LegalPage({ kind }: LegalPageProps) {
 function Terms() {
   return (
     <article>
-      <p className="text-[.72rem] font-extrabold tracking-[.16em] text-brand-deep uppercase">Documento legal</p>
+      <p className="text-xs font-semibold text-brand-deep">Documento legal</p>
       <h1>Termos de uso</h1>
       <p className="text-xs text-muted">Última atualização: {updatedAt}</p>
 
@@ -78,7 +78,7 @@ function Terms() {
 function Privacy() {
   return (
     <article>
-      <p className="text-[.72rem] font-extrabold tracking-[.16em] text-brand-deep uppercase">Documento legal</p>
+      <p className="text-xs font-semibold text-brand-deep">Documento legal</p>
       <h1>Política de privacidade</h1>
       <p className="text-xs text-muted">Última atualização: {updatedAt} · Em conformidade com a LGPD (Lei 13.709/2018)</p>
 

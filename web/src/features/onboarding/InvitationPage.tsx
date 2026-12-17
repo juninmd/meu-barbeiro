@@ -69,7 +69,7 @@ export function InvitationPage({ user, onLogin, onLogout }: InvitationPageProps)
     <main className="grid min-h-screen place-items-center bg-paper p-5">
       <Card className="w-full max-w-lg">
         <span className="mb-3 grid size-12 place-items-center rounded-full border border-line text-brand-deep"><MailCheck aria-hidden="true" /></span>
-        <p className="mb-1 text-[.72rem] font-extrabold tracking-[.14em] text-brand-deep uppercase">Convite de equipe</p>
+        <p className="mb-1 text-xs font-semibold text-brand-deep">Convite de equipe</p>
         <h1 className="mb-3 font-serif text-3xl">Entrar em {preview.barbershop.name}</h1>
         <p className="mb-4 text-sm text-muted">
           <b>{preview.invitedByName}</b> convidou <b>{preview.email}</b> para participar como <b>{roleLabel[preview.role]}</b>.
