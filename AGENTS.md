@@ -4,7 +4,7 @@ Meu Barbeiro: online appointment scheduling for barbers, with a unique booking l
 
 ## Stack
 
-- Web: React 19, Vite 6, Tailwind CSS v4, TypeScript, Playwright (e2e)
+- Web: React 19, Vite 8, Tailwind CSS v4, TypeScript, Playwright (e2e)
 - API: Node.js, Prisma (`api/prisma/schema.prisma`, `api/prisma/migrations/`)
 - Deploy: Docker, Nginx, K3s, ArgoCD (`deploy/k8s/api.yaml`, `docs/DEPLOY.md`)
 - Package manager: pnpm (`pnpm-lock.yaml`, `pnpm-workspace.yaml`)
