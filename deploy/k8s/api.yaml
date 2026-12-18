@@ -27,10 +27,10 @@ spec:
             # DATABASE_URL, SESSION_SECRET, TOKEN_ENCRYPTION_KEY, ADMIN_PASSWORD, ADMIN_USERNAME (opcional), MERCADO_PAGO_*
             - secretRef: { name: meu-barbeiro-api }
           readinessProbe:
-            httpGet: { path: /health, port: 3333 }
+            httpGet: { path: /health/ready, port: 3333 }
             initialDelaySeconds: 10
           livenessProbe:
-            httpGet: { path: /health, port: 3333 }
+            httpGet: { path: /health/live, port: 3333 }
             initialDelaySeconds: 30
           resources:
             requests: { cpu: 100m, memory: 192Mi }
