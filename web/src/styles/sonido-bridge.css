@@ -25,7 +25,9 @@
 
   /* Marca e estados: o acento é a cor da barbearia */
   --sn-color-accent: var(--amber);
+  --sn-color-accent-solid: var(--amber);
   --sn-color-accent-2: var(--amber-deep);
+  --sn-color-accent-2-solid: var(--amber);
   --sn-color-aqua: var(--ok);
   --sn-color-gold: var(--amber);
   --sn-color-success: var(--ok);

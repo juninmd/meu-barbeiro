@@ -11,7 +11,7 @@ tipografia, botões, campos, feedback, superfícies e calendário renderizados c
 3. **Movimento explica.** Pressão (3% ao toque), chegada (fade-up em cascata), folha (mola), conquista (pop, check desenhado),
    viva (pulso do agora). Tudo some com `prefers-reduced-motion`.
 4. **Toque primeiro.** Alvo mínimo de 44px, calendário com células grandes, barra de ação fixa no celular, campos a 16px (sem zoom no iOS).
-5. **Acessível por construção.** Radix para diálogo, menu, abas e dica (foco preso, Esc, teclado, ARIA); rótulo sempre visível;
+5. **Acessível por construção.** Radix para diálogo e menu, Sonido para abas, dica e paleta (foco preso, Esc, teclado, ARIA); rótulo sempre visível;
    erro ligado ao campo por `aria-describedby`; respeita `prefers-reduced-motion`.
 6. **Uma fonte de verdade.** Tokens em `web/src/index.css`; nada de cor solta em componente novo.
 
@@ -34,16 +34,16 @@ tipografia, botões, campos, feedback, superfícies e calendário renderizados c
 | `Button` | cva | `primary` · `dark` · `ghost` · `danger`; `sm/md/lg`; `loading` |
 | `SwipeAction`, `ProgressRing` | — | deslize para confirmar (Enter/leitor de tela ativam direto) · anel animado de meta |
 | `Field`, `Input`, `Textarea` | — | rótulo, dica, erro; ícone e ação à direita no `Input` |
-| `Tabs` | Radix Tabs | |
+| `Tabs` | Sonido Tabs | |
 | `Dialog` (+ `ConfirmDialog`) | Radix Dialog | foco preso, Esc, retorno do foco, rolagem travada |
 | `DropdownMenu` | Radix Dropdown | menu da conta |
-| `Tooltip` | Radix Tooltip | |
+| `Tooltip` | Sonido Tooltip | |
 | `Calendar` | react-day-picker (pt-BR) | dias fechados riscados |
 | `Badge`, `Avatar`, `Card`, `PageHeader`, `Skeleton` | cva / Tailwind | |
 | Avisos | sonner | `toast.success` / `toast.error` |
 
-Bibliotecas de apoio: `class-variance-authority` (variantes), `clsx` + `tailwind-merge` (`cn()`), `react-hook-form` + `zod`
-(formulários), TanStack Query (dados), `motion` (entrada de página, só opacidade), `@formkit/auto-animate` (listas).
+Bibliotecas de apoio: `class-variance-authority` (variantes), `clsx` + `tailwind-merge` (`cn()`), `react-hook-form` + `zod/mini`
+(formulários), TanStack Query (dados), animações CSS/Tailwind (entrada de página só com opacidade, respeitando `prefers-reduced-motion`), `@formkit/auto-animate` (listas).
 
 ## Tema claro e escuro
 Tokens semânticos (`--ink`, `--paper`, `--surface`, `--surface-2/3`, `--tint`, `--line`, `--muted`, `--field`, `--control`, estados `*-soft`/`*-ink`)
@@ -63,7 +63,7 @@ Em componentes novos use sempre tokens (`bg-surface`, `text-muted`, `border-line
   `EmptyState`/`CountBadge`, `ChoiceCard`/`StepFieldset`/`Stepper`/`ActionBar` (fluxo de agendamento) e `FormParts` (`Group`, `Toggle`, `InsetForm`, `FormRow`).
   Também `IconButton`/`TextButton`, `PageWrap`/`PageHeading`. **Nenhuma tela usa CSS escrito à mão**: `index.css` (~8 KB) só tem tokens, temas e o reset global
   (foco, campos de formulário). Ao criar telas, use utilitários Tailwind + componentes de `ui/`.
-- **Paleta de comandos** (`CommandPalette`, `cmdk` + Radix Dialog): `Ctrl/⌘ + K` ou botão "Buscar" na barra superior; navegação, tema e sessão pelo teclado.
+- **Paleta de comandos** (`CommandPalette` do Sonido, `<dialog>` nativo): `Ctrl/⌘ + K` ou botão "Buscar" na barra superior; navegação, tema e sessão pelo teclado.
   **Celebração** (`lib/celebrate.ts`, `canvas-confetti` carregado sob demanda) ao confirmar uma reserva; desligada com `prefers-reduced-motion`.
 - Nos testes e2e, clique no texto do `ChoiceCard` (o input é transparente e cobre o cartão); não use classes CSS como seletor, prefira papéis/rótulos.
 - Animação de página só com **opacidade**: `transform` num ancestral quebraria elementos `position: fixed` (barra de ação mobile).

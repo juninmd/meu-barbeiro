@@ -66,8 +66,8 @@ O **Meu Barbeiro** é uma plataforma que simplifica a vida de barbeiros e client
 
 - **Frontend**: [React 19](https://react.dev/) + [Vite 8](https://vite.dev/)
 - **Backend**: Node.js (API)
-- **Estilização**: Tailwind CSS v4 — design system **Navalha** ([docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), vitrine em `/design-system`) — tokens em `@theme`, Fraunces + Inter, Radix (Dialog, Dropdown, Tooltip, Tabs), `react-day-picker`, `motion`, tema claro/escuro, componentes em `web/src/components/ui` com `class-variance-authority`, `clsx`/`tailwind-merge`, Radix UI (`Tabs`), `sonner` (avisos) fonte Inter self-hosted, `react-hook-form` + `zod` (validação por campo), TanStack Query (cache do painel admin), `@formkit/auto-animate` (listas) e PWA instalável (`vite-plugin-pwa`)
-- **Deployment**: Nginx + Docker
+- **Estilização**: Tailwind CSS v4 — design system **Navalha** ([docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), vitrine em `/design-system`) — tokens em `@theme`, fontes Geist, Geist Mono e Bricolage Grotesque self-hosted (`@fontsource-variable`), componentes e ícones do Sonido (`Tabs`, `Rating`, `Tooltip`, `CommandPalette`), Radix UI (`Dialog`, `DropdownMenu`), `react-day-picker`, tema claro/escuro, animações CSS com `prefers-reduced-motion`, `class-variance-authority`, `clsx`/`tailwind-merge`, `sonner` (avisos), `react-hook-form` + `zod/mini` (validação por campo), TanStack Query (cache do painel admin), `@formkit/auto-animate` (listas) e PWA instalável (`vite-plugin-pwa`)
+- **Deployment**: Docker, Nginx e K3s/ArgoCD
 
 ## 🚀 Como Rodar Localmente
 
@@ -244,6 +244,7 @@ pnpm dev:full                             # web e API juntos (exige PostgreSQL e
 pnpm lint                                 # ESLint do web, com zero avisos
 pnpm test                                 # testes do api (tsx --test) e do web (Vitest)
 pnpm build                                # tsc do api e build de produção do web
+pnpm --filter web exec playwright install chromium  # instala o navegador do E2E (uma vez)
 pnpm test:e2e                             # suíte Playwright, sobe o web em 127.0.0.1:5173
 pnpm test:e2e:report                      # abre o relatório HTML do último run e2e
 pnpm --filter api prisma:migrate:deploy   # aplica as migrations no banco de api/.env
