@@ -27,6 +27,36 @@ test('página pública mostra serviços, equipe, horários e avaliações sem lo
   await expect(page.getByText('Pausa para o almoço, volta às 13:00')).toBeVisible()
 })
 
+test('no cabeçalho escuro, o botão de agendar, as estrelas e o status se destacam do fundo', async ({ page }) => {
+  await openPublic(page)
+  const contrast = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!
+    const luminance = (color: string) => {
+      canvas.clearRect(0, 0, 1, 1)
+      canvas.fillStyle = color
+      canvas.fillRect(0, 0, 1, 1)
+      const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const ratio = (a: string, b: string) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+      return (hi + 0.05) / (lo + 0.05)
+    }
+    const header = document.querySelector('header')!
+    const book = [...header.querySelectorAll('button')].find((b) => b.textContent?.includes('Agendar horário'))!
+    const status = [...header.querySelectorAll('strong, span')].reverse().find((s) => s.textContent?.includes('Pausa para o almoço'))!
+    const dark = '#141728' // ponto mais claro do degradê atrás do conteúdo
+    return {
+      button: ratio(getComputedStyle(book).backgroundColor, dark),
+      stars: ratio(getComputedStyle(header.querySelector('.sn-star__full')!).fill, dark),
+      status: ratio(getComputedStyle(status).color, dark),
+    }
+  })
+  expect(contrast.button).toBeGreaterThan(3)
+  expect(contrast.stars).toBeGreaterThan(3)
+  expect(contrast.status).toBeGreaterThan(4.5)
+})
+
 test('agendar na página pública leva ao login e permite voltar', async ({ page }) => {
   await openPublic(page)
   await page.getByRole('button', { name: 'Agendar horário' }).first().click()
