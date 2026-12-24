@@ -27,10 +27,30 @@ const originals = {
   findAbsences: prisma.barberAbsence.findMany, findMembership: prisma.membership.findUnique,
   findMemberships: prisma.membership.findMany,
   findCustomerSubscription: prisma.customerSubscription.findFirst,
+  transaction: prisma.$transaction, executeRaw: prisma.$executeRaw,
 }
 let holidays: Array<{ date: Date; description: string }> = []
 let appointments: Array<Record<string, unknown>> = []
 let createdBarberId: string | undefined
+
+/** In-memory stand-in for the advisory lock: a transaction holds the barber's key until it settles. */
+function fakeTransactions() {
+  const tails = new Map<string, Promise<void>>()
+  return async (run: (tx: typeof prisma) => Promise<unknown>) => {
+    const releases: Array<() => void> = []
+    const tx = Object.create(prisma, {
+      $executeRaw: {
+        value: async (_sql: TemplateStringsArray, key: string) => {
+          const previous = tails.get(key)
+          tails.set(key, new Promise((resolve) => { releases.push(resolve) }))
+          await previous
+          return 1
+        },
+      },
+    }) as typeof prisma
+    try { return await run(tx) } finally { releases.forEach((release) => release()) }
+  }
+}
 
 async function startApp() {
   const app = express()
@@ -74,6 +94,8 @@ describe('any barber appointments', () => {
     }] })
     Object.defineProperty(prisma.appointment, 'create', { configurable: true, value: async ({ data }: { data: { barberId: string } }) => {
       createdBarberId = data.barberId
+      await new Promise((resolve) => { setTimeout(resolve, 5) })
+      appointments.push({ id: `new-${appointments.length}`, ...data, status: 'PENDING', service })
       return {
         id: 'appointment-new', userId: ids.customer, serviceId: ids.service, scheduledAt: new Date('2099-08-05T13:00:00.000Z'),
         status: 'PENDING', paymentStatus: 'NOT_REQUIRED', paymentExpiresAt: null, paymentAmountCents: 0, commissionCents: 0,
@@ -84,6 +106,7 @@ describe('any barber appointments', () => {
     Object.defineProperty(prisma.membership, 'findUnique', { configurable: true, value: async () => ({ role: 'BARBER' }) as never })
     Object.defineProperty(prisma.membership, 'findMany', { configurable: true, value: async () => [] })
     Object.defineProperty(prisma.customerSubscription, 'findFirst', { configurable: true, value: async () => null })
+    Object.defineProperty(prisma, '$transaction', { configurable: true, value: fakeTransactions() })
   })
 
   afterEach(() => {
@@ -101,6 +124,8 @@ describe('any barber appointments', () => {
     Object.defineProperty(prisma.membership, 'findUnique', { configurable: true, value: originals.findMembership })
     Object.defineProperty(prisma.membership, 'findMany', { configurable: true, value: originals.findMemberships })
     Object.defineProperty(prisma.customerSubscription, 'findFirst', { configurable: true, value: originals.findCustomerSubscription })
+    Object.defineProperty(prisma, '$transaction', { configurable: true, value: originals.transaction })
+    Object.defineProperty(prisma, '$executeRaw', { configurable: true, value: originals.executeRaw })
   })
 
   it('unites only real slots and reports the barbers available in each one', async () => {
@@ -151,6 +176,33 @@ describe('any barber appointments', () => {
     } finally {
       await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()))
     }
+  })
+
+  const bookTogether = async (barberId: string, scheduledAts: string[]) => {
+    const { server, url } = await startApp()
+    try {
+      const responses = await Promise.all(scheduledAts.map((scheduledAt) => fetch(url, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ barberId, serviceId: ids.service, scheduledAt }),
+      })))
+      return responses.map((response) => response.status).sort()
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()))
+    }
+  }
+
+  it('gives a slot to only one of two simultaneous requests', async () => {
+    assert.deepEqual(await bookTogether(ids.barber1, ['2099-08-05T13:00:00.000Z', '2099-08-05T13:00:00.000Z']), [201, 409])
+    assert.equal(appointments.length, 1)
+  })
+
+  it('still accepts simultaneous requests for adjacent slots', async () => {
+    assert.deepEqual(await bookTogether(ids.barber1, ['2099-08-05T13:00:00.000Z', '2099-08-05T13:30:00.000Z']), [201, 201])
+  })
+
+  it('moves to the next free barber when "any" loses the race for the first one', async () => {
+    assert.deepEqual(await bookTogether('any', ['2099-08-05T13:00:00.000Z', '2099-08-05T13:00:00.000Z']), [201, 201])
+    assert.deepEqual(appointments.map((item) => item.barberId).sort(), [ids.barber1, ids.barber2])
   })
 
   it('returns a safe fallback when the last completed service is inactive', async () => {

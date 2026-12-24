@@ -31,6 +31,7 @@ const originals = {
   updateQueues: prisma.walkInQueue.updateMany,
   findUniqueQueue: prisma.walkInQueue.findUnique,
   transaction: prisma.$transaction,
+  executeRaw: prisma.$executeRaw,
 }
 
 const barber = { id: ids.barber, name: 'Rafael', email: null, role: 'BARBER' }
@@ -107,6 +108,7 @@ describe('walk-in queue routes', () => {
     Object.defineProperty(prisma.walkInQueue, 'updateMany', { configurable: true, value: async () => ({ count: 1 }) })
     Object.defineProperty(prisma.walkInQueue, 'findUnique', { configurable: true, value: async () => ({ ...queueEntry(), status: 'GAVE_UP' }) })
     Object.defineProperty(prisma, '$transaction', { configurable: true, value: async (callback: (tx: typeof prisma) => unknown) => callback(prisma) })
+    Object.defineProperty(prisma, '$executeRaw', { configurable: true, value: async () => 1 })
   })
 
   afterEach(() => {
@@ -128,6 +130,7 @@ describe('walk-in queue routes', () => {
     Object.defineProperty(prisma.walkInQueue, 'updateMany', { configurable: true, value: originals.updateQueues })
     Object.defineProperty(prisma.walkInQueue, 'findUnique', { configurable: true, value: originals.findUniqueQueue })
     Object.defineProperty(prisma, '$transaction', { configurable: true, value: originals.transaction })
+    Object.defineProperty(prisma, '$executeRaw', { configurable: true, value: originals.executeRaw })
   })
 
   it('calls the first customer through the validated normal appointment fields', async () => {
@@ -141,6 +144,18 @@ describe('walk-in queue routes', () => {
       assert.equal(createdData?.paymentStatus, 'NOT_REQUIRED')
       assert.equal(createdData?.walkInQueueId, ids.queue)
       assert.equal(queueUpdateData?.status, 'IN_SERVICE')
+    } finally { server.close() }
+  })
+
+  it('refuses the call when someone else has already called the same person', async () => {
+    Object.defineProperty(prisma.walkInQueue, 'updateMany', { configurable: true, value: async () => ({ count: 0 }) })
+    const { server, url } = await startApp()
+    try {
+      const response = await fetch(`${url}/${ids.queue}/call`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ barberId: ids.barber }),
+      })
+      assert.equal(response.status, 409)
+      assert.equal(createdData, null)
     } finally { server.close() }
   })
 

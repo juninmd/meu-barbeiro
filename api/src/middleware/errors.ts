@@ -2,6 +2,7 @@ import type { ErrorRequestHandler } from 'express'
 import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
 import { MercadoPagoError } from '../integrations/mercado-pago.js'
+import { BookingError } from '../lib/barber-agenda.js'
 import { logger } from '../lib/logger.js'
 
 export const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
@@ -9,6 +10,11 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
 
   if (error instanceof ZodError) {
     res.status(400).json({ message: 'Dados inválidos', code: 'VALIDATION_ERROR', issues: error.issues, requestId })
+    return
+  }
+
+  if (error instanceof BookingError) {
+    res.status(error.status).json({ message: error.message, code: 'BOOKING_REFUSED', requestId })
     return
   }
 

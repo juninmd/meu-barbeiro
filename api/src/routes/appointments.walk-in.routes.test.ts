@@ -28,6 +28,8 @@ const originals = {
   findHolidays: prisma.holiday.findMany,
   findAbsences: prisma.barberAbsence.findMany,
   findBarberSchedule: prisma.barberSchedule.findMany,
+  transaction: prisma.$transaction,
+  executeRaw: prisma.$executeRaw,
 }
 
 const service = { id: ids.service, name: 'Corte', duration: 30, priceCents: 5_000 }
@@ -114,6 +116,8 @@ describe('walk-in appointments and no-show', () => {
     Object.defineProperty(prisma.holiday, 'findMany', { configurable: true, value: async () => holidays })
     Object.defineProperty(prisma.barberAbsence, 'findMany', { configurable: true, value: async () => [] })
     Object.defineProperty(prisma.barberSchedule, 'findMany', { configurable: true, value: async () => [] })
+    Object.defineProperty(prisma, '$transaction', { configurable: true, value: async (run: (tx: typeof prisma) => unknown) => run(prisma) })
+    Object.defineProperty(prisma, '$executeRaw', { configurable: true, value: async () => 1 })
   })
 
   afterEach(() => {
@@ -131,6 +135,8 @@ describe('walk-in appointments and no-show', () => {
     Object.defineProperty(prisma.holiday, 'findMany', { configurable: true, value: originals.findHolidays })
     Object.defineProperty(prisma.barberAbsence, 'findMany', { configurable: true, value: originals.findAbsences })
     Object.defineProperty(prisma.barberSchedule, 'findMany', { configurable: true, value: originals.findBarberSchedule })
+    Object.defineProperty(prisma, '$transaction', { configurable: true, value: originals.transaction })
+    Object.defineProperty(prisma, '$executeRaw', { configurable: true, value: originals.executeRaw })
   })
 
   it('blocks a BARBER from scheduling another barber', async () => {
