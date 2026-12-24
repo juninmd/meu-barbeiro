@@ -28,7 +28,7 @@ export function MembershipPanel({ mode, services, barbers }: MembershipPanelProp
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [planForm, setPlanForm] = useState<NewMembershipPlan>({ name: '', priceCents: 0, intervalDays: 30, includedVisits: 1, serviceIds: [] })
-  const [bookingForm, setBookingForm] = useState({ barberId: '', serviceId: '', weekday: 1, time: '09:00' })
+  const [bookingForm, setBookingForm] = useState({ barberId: '', serviceIds: [] as string[], weekday: 1, time: '09:00' })
 
   const load = async () => {
     const [nextPlans, nextBookings] = await Promise.all([repository.membershipPlans(), repository.recurringBookings()])
@@ -62,10 +62,13 @@ export function MembershipPanel({ mode, services, barbers }: MembershipPanelProp
     void act(async () => {
       await repository.createRecurringBooking({
         subscriptionId: subscription.id, barberId: bookingForm.barberId,
-        serviceIds: [bookingForm.serviceId], weekday: bookingForm.weekday, time: bookingForm.time,
+        serviceIds: bookingForm.serviceIds, weekday: bookingForm.weekday, time: bookingForm.time,
       })
     }, 'Horário fixo criado. As próximas ocorrências serão geradas automaticamente.')
   }
+
+  const servicesOf = (ids: string[]) => ids.flatMap((id) => services.find((service) => service.id === id) ?? [])
+  const bookedServices = servicesOf(bookingForm.serviceIds)
 
   const pending = bookings.flatMap((booking) => booking.occurrences
     .filter((occurrence) => occurrence.status === 'PENDING')
@@ -102,16 +105,19 @@ export function MembershipPanel({ mode, services, barbers }: MembershipPanelProp
           )}
           {subscription?.status === 'ACTIVE' && (
             <InsetForm title="Horário fixo" icon={<CalendarDays aria-hidden="true" />} onSubmit={createBooking}>
-              <Field label="Serviço"><Select required value={bookingForm.serviceId} onChange={(event) => setBookingForm({ ...bookingForm, serviceId: event.target.value })}><option value="">Selecione</option>{services.filter((service) => subscription.plan.serviceIds.includes(service.id)).map((service) => <option value={service.id} key={service.id}>{service.name}</option>)}</Select></Field>
+              <Group legend="Serviços, na ordem do atendimento">
+                {services.filter((service) => subscription.plan.serviceIds.includes(service.id)).map((service) => <Toggle key={service.id} checked={bookingForm.serviceIds.includes(service.id)} onChange={(checked) => setBookingForm({ ...bookingForm, serviceIds: checked ? [...bookingForm.serviceIds, service.id] : bookingForm.serviceIds.filter((id) => id !== service.id) })}>{service.name}</Toggle>)}
+              </Group>
+              {bookedServices.length > 0 && <p className="text-sm text-muted" role="status">{bookedServices.map((service) => service.name).join(', depois ')} · {bookedServices.reduce((total, service) => total + service.duration, 0)} min</p>}
               <Field label="Profissional"><Select required value={bookingForm.barberId} onChange={(event) => setBookingForm({ ...bookingForm, barberId: event.target.value })}><option value="">Selecione</option>{barbers.map((barber) => <option value={barber.id} key={barber.id}>{barber.name}</option>)}</Select></Field>
               <FormRow>
                 <Field label="Dia"><Select value={bookingForm.weekday} onChange={(event) => setBookingForm({ ...bookingForm, weekday: Number(event.target.value) })}>{weekdays.map((label, index) => <option value={index} key={label}>{label}</option>)}</Select></Field>
                 <Field label="Hora"><Input type="time" required value={bookingForm.time} onChange={(event) => setBookingForm({ ...bookingForm, time: event.target.value })} /></Field>
               </FormRow>
-              <Button type="submit" variant="dark" loading={busy} className="justify-self-start"><Plus aria-hidden="true" /> Criar horário fixo</Button>
+              <Button type="submit" variant="dark" loading={busy} disabled={bookedServices.length === 0} className="justify-self-start"><Plus aria-hidden="true" /> Criar horário fixo</Button>
             </InsetForm>
           )}
-          {bookings.filter((booking) => booking.active).map((booking) => <div className={listRowStyles} key={booking.id}><div><strong>{weekdays[booking.weekday]} às {booking.time}</strong><span>{booking.barber?.name ?? 'Profissional definido'} · ocorrências futuras respeitam agenda e conflitos</span></div><IconButton tone="subtle" aria-label="Excluir horário fixo" disabled={busy} onClick={() => void act(() => repository.deleteRecurringBooking(booking.id), 'Horário fixo desativado. Agendamentos já criados foram mantidos.')}><Trash2 aria-hidden="true" /></IconButton></div>)}
+          {bookings.filter((booking) => booking.active).map((booking) => <div className={listRowStyles} key={booking.id}><div><strong>{weekdays[booking.weekday]} às {booking.time}</strong><span>{[servicesOf(booking.serviceIds).map((service) => service.name).join(' + '), booking.barber?.name ?? 'Profissional definido'].filter(Boolean).join(' · ')} · ocorrências futuras respeitam agenda e conflitos</span></div><IconButton tone="subtle" aria-label="Excluir horário fixo" disabled={busy} onClick={() => void act(() => repository.deleteRecurringBooking(booking.id), 'Horário fixo desativado. Agendamentos já criados foram mantidos.')}><Trash2 aria-hidden="true" /></IconButton></div>)}
         </>
       ) : (
         <>

@@ -18,9 +18,11 @@ export async function processRecurringBookings(now = new Date()): Promise<{ crea
         where: { recurringBookingId_scheduledAt: { recurringBookingId: booking.id, scheduledAt } },
       })
       if (existing) { result.skipped += 1; continue }
-      const services = await prisma.service.findMany({
+      const activeServices = await prisma.service.findMany({
         where: { barbershopId: booking.barbershopId, id: { in: booking.serviceIds }, active: true },
       })
+      // The database returns any order; the chair follows the order the customer chose.
+      const services = [...new Set(booking.serviceIds)].flatMap((id) => activeServices.find((service) => service.id === id) ?? [])
       if (services.length !== new Set(booking.serviceIds).size) {
         await recordPending(booking, scheduledAt, 'Um serviço do horário fixo não está mais disponível', now)
         result.pending += 1
@@ -71,6 +73,21 @@ export async function processRecurringBookings(now = new Date()): Promise<{ crea
             paymentExpiresAt: paymentAmountCents > 0 ? new Date(scheduledAt.getTime() - 60 * 60_000) : null,
           },
         })
+        // The first appointment carries the visit and the deposit of the whole slot. The others hold their time
+        // right after it, and while a deposit is due they expire and get approved together with the first.
+        let startsAt = scheduledAt.getTime() + services[0]!.duration * 60_000
+        for (const service of services.slice(1)) {
+          await tx.appointment.create({
+            data: {
+              barbershopId: booking.barbershopId, userId: booking.userId, barberId: booking.barberId,
+              serviceId: service.id, scheduledAt: new Date(startsAt), status: 'PENDING', recurringBookingId: booking.id,
+              ...(covered ? { customerSubscriptionId: booking.subscription.id } : {}),
+              paymentStatus: paymentAmountCents > 0 ? 'PENDING' : 'NOT_REQUIRED', paymentAmountCents: 0, commissionCents: 0,
+              paymentExpiresAt: paymentAmountCents > 0 ? new Date(scheduledAt.getTime() - 60 * 60_000) : null,
+            },
+          })
+          startsAt += service.duration * 60_000
+        }
         await tx.recurringBookingOccurrence.create({
           data: { barbershopId: booking.barbershopId, recurringBookingId: booking.id, scheduledAt, status: 'CREATED', appointmentId: appointment.id },
         })
