@@ -19,6 +19,7 @@ import { MembershipPanel } from '../../components/MembershipPanel'
 import { formatBusinessHours, formatCurrency, formatDate, paymentLabel } from '../../lib/format'
 import { errorMessage, repository } from '../../lib/repository'
 import type { Appointment, AppointmentAvailability, Barber, Barbershop, CancellationQuote, LastAppointment, MyReview, NewAppointment, Service, User } from '../../types'
+import { ShopZoneNote } from '../../components/ShopZoneNote'
 import { Badge } from '../../components/ui/Badge'
 import { buttonStyles } from '../../components/ui/Button'
 import { ActionBar, ChoiceCard, StepFieldset, Stepper } from '../../components/ui/Choice'
@@ -305,7 +306,7 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
 
   const appointmentCard = (appointment: Appointment, spotlight = false) => (
     <article className={cn('border-t border-line py-4 first:border-t-0 first:pt-0 [&_p]:mb-1.5 [&_p]:flex [&_p]:items-center [&_p]:gap-1.5 [&_p]:text-xs [&_p]:text-muted', spotlight && 'border-0 p-0')} data-testid={spotlight ? 'client-next-appointment' : undefined} key={appointment.id}>
-      <div className="flex items-center justify-between gap-2 [&_time]:font-mono [&_time]:text-xs [&_time]:text-muted"><StatusBadge status={appointment.status} /><time>{formatDate(appointment.scheduledAt)}</time></div>
+      <div className="flex items-center justify-between gap-2 [&_time]:font-mono [&_time]:text-xs [&_time]:text-muted"><StatusBadge status={appointment.status} /><time>{formatDate(appointment.scheduledAt, timezone)}</time></div>
       <h3 className="mt-3 mb-1.5 font-serif text-[1.15rem] font-medium">{appointment.service.name}</h3>
       <p><UserRound aria-hidden="true" /> {appointment.barber.name}</p>
       <p><Clock3 aria-hidden="true" /> {appointment.service.duration} min · {formatCurrency(appointment.service.price)}</p>
@@ -504,7 +505,7 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
                       <strong className="font-serif text-2xl font-medium">{selectedService.name}</strong>
                       <span className="text-sm text-muted">com {form.barberId === 'any' ? 'o primeiro barbeiro livre' : (datedBarbers.find((barber) => barber.id === form.barberId)?.name ?? rescheduleTarget?.barber.name ?? 'barbeiro escolhido')} · {selectedService.duration} min</span>
                       <span className="-mx-5 border-t-2 border-dashed border-line" aria-hidden="true" />
-                      <span className="flex items-center justify-between gap-3 font-mono text-[.95rem] font-semibold"><span className="first-letter:uppercase">{formatDate(form.scheduledAt)}</span><span>{formatCurrency(selectedService.price)}</span></span>
+                      <span className="flex items-center justify-between gap-3 font-mono text-[.95rem] font-semibold"><span className="first-letter:uppercase">{formatDate(form.scheduledAt, timezone)}</span><span>{formatCurrency(selectedService.price)}</span></span>
                     </div>
                   )}
                 </StepFieldset>
@@ -530,9 +531,10 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
       {section === 'horarios' && (
         <>
           <PageHeading eyebrow="Sua agenda" title={upcoming.length > 0 ? 'Seu próximo horário.' : 'Nenhum horário marcado.'}>{upcoming.length > 0 ? 'Confira os detalhes ou ajuste a reserva sem procurar pela página.' : 'Escolha um serviço e garanta sua cadeira.'}</PageHeading>
-          {justBooked && <BookingTicket appointment={justBooked} barbershopName={barbershop?.name} onDismiss={() => setJustBooked(null)} />}
+          {justBooked && <BookingTicket appointment={justBooked} barbershopName={barbershop?.name} timezone={timezone} onDismiss={() => setJustBooked(null)} />}
           <section className={cn(cardStyles, 'max-w-[820px]')} aria-labelledby="upcoming-title">
             <SectionHeading eyebrow="Confirmados e pendentes" title="Próximos horários" id="upcoming-title" aside={<Badge appearance="count">{upcoming.length}</Badge>} className="mb-5" />
+            {upcoming.length > 0 && <ShopZoneNote timezone={timezone} className="mb-4" />}
             <div className="grid gap-3.5">
               {upcoming.length === 0 && <EmptyAppointments />}
               {upcoming.map((appointment, index) => appointmentCard(appointment, index === 0))}
@@ -545,7 +547,7 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
               {history.map((item) => (
                 <div className="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1 [&_p]:m-0 [&>strong]:col-start-2 [&>strong]:text-xs [&>strong]:text-danger" data-testid="history-item" key={item.id}>
                   <StatusBadge status={item.status} />
-                  <p>{formatDate(item.scheduledAt)} · {item.service.name}</p>
+                  <p>{formatDate(item.scheduledAt, timezone)} · {item.service.name}</p>
                   {item.paymentStatus === 'REFUNDED' && <strong>Pagamento estornado</strong>}
                   {item.depositRetained && <strong>Falta registrada · sinal pago retido</strong>}
                   {item.status === 'DONE' && (() => {

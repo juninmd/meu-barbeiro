@@ -66,6 +66,7 @@ import type {
   TeamResponse,
 } from '../types'
 import { PLAN_CATALOG, mockSubscriptionSnapshot } from './plans'
+import { addDays, zonedDay } from './shop-time'
 
 export const tenantSlug = window.location.pathname.match(/^\/b\/([a-z0-9-]+)/)?.[1]
   || import.meta.env.VITE_BARBERSHOP_SLUG
@@ -140,6 +141,8 @@ interface MockState {
 const storageKey = 'meu-barbeiro:mock-state:v2'
 const mockSessionKey = 'meu-barbeiro:mock-role'
 
+const demoTimezone = 'America/Sao_Paulo'
+
 const initialBarbershop: Barbershop = {
   id: 'barbershop-demo',
   slug: 'barbearia-central',
@@ -147,7 +150,7 @@ const initialBarbershop: Barbershop = {
   logoUrl: null,
   primaryColor: '#2f44ff',
   address: 'Rua das Navalhas, 27 · Centro',
-  timezone: 'America/Sao_Paulo',
+  timezone: demoTimezone,
   depositType: 'FULL',
   depositValue: 0,
   cancellationWindowHours: 6,
@@ -170,9 +173,8 @@ const initialBarbershop: Barbershop = {
 }
 
 const futureAt = (days: number, hours: number, minutes = 0) => {
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  date.setHours(hours, minutes, 0, 0)
+  const day = addDays(zonedDay(new Date(), demoTimezone), days)
+  const date = dateAtLocalTime(day, `${hours}:${minutes}`, demoTimezone)
   // Os atendimentos de hoje da demonstração nunca ficam no passado: depois do horário, deslizam para a próxima janela livre.
   const earliest = Date.now() + 30 * 60_000
   if (days === 0 && date.getTime() < earliest) {
