@@ -29,29 +29,44 @@ const booking = {
   barber: {},
 }
 
-const setup = (insertFails: boolean) => {
-  const committed = { visits: 0, occurrences: 0 }
+type Subscription = typeof booking.subscription
+
+const setup = (insertFails: boolean, subscription: Partial<Subscription> = {}, plan: Partial<Subscription['plan']> = {}) => {
+  let row: Subscription = { ...booking.subscription, ...subscription, plan: { ...booking.subscription.plan, ...plan } }
+  const committed = { visits: row.visitsUsed, occurrences: 0, covered: [] as boolean[] }
   const empty = async () => []
-  patch(prisma.recurringBooking, 'findMany', async () => [booking])
+  patch(prisma.recurringBooking, 'findMany', async () => [{ ...booking, subscription: row }])
   patch(prisma.recurringBookingOccurrence, 'findUnique', async () => null)
   patch(prisma.service, 'findMany', async () => [{ id: 'svc-1', name: 'Corte', duration: 30, priceCents: 5000 }])
   for (const model of [prisma.appointment, prisma.holiday, prisma.barberSchedule, prisma.barberAbsence]) patch(model, 'findMany', empty)
-  patch(prisma.customerSubscription, 'updateMany', async () => { committed.visits += 1; return { count: 1 } })
-  const createAppointment = async () => { if (insertFails) throw new Error('connection reset'); return { id: 'apt-1' } }
-  patch(prisma.appointment, 'create', createAppointment)
-  patch(prisma.recurringBookingOccurrence, 'create', async () => { committed.occurrences += 1; return {} })
   // Fake transaction: writes made through tx only count once the callback resolves.
   patch(prisma, '$transaction', async (fn: (tx: unknown) => Promise<unknown>) => {
-    let visits = 0
-    let occurrences = 0
+    let draft = row
+    const covered: boolean[] = []
     const tx = {
-      customerSubscription: { updateMany: async () => { visits += 1; return { count: 1 } } },
-      appointment: { create: createAppointment },
-      recurringBookingOccurrence: { create: async () => { occurrences += 1; return {} } },
+      customerSubscription: {
+        findUniqueOrThrow: async () => draft,
+        update: async ({ data }: { data: Partial<Subscription> }) => { draft = { ...draft, ...data } },
+        updateMany: async ({ where }: { where: { visitsUsed: number } }) => {
+          if (where.visitsUsed !== draft.visitsUsed) return { count: 0 }
+          draft = { ...draft, visitsUsed: draft.visitsUsed + 1 }
+          return { count: 1 }
+        },
+      },
+      appointment: {
+        create: async ({ data }: { data: { customerSubscriptionId?: string } }) => {
+          if (insertFails) throw new Error('connection reset')
+          covered.push(Boolean(data.customerSubscriptionId))
+          return { id: 'apt-1' }
+        },
+      },
+      recurringBookingOccurrence: { create: async () => ({}) },
     }
     const result = await fn(tx)
-    committed.visits += visits
-    committed.occurrences += occurrences
+    row = draft
+    committed.visits = row.visitsUsed
+    committed.occurrences += 1
+    committed.covered.push(...covered)
     return result
   })
   return committed
@@ -60,11 +75,25 @@ const setup = (insertFails: boolean) => {
 test('a failed appointment insert does not consume an included visit (the next run would charge it again)', async () => {
   const committed = setup(true)
   await assert.rejects(processRecurringBookings(now), /connection reset/)
-  assert.deepEqual(committed, { visits: 0, occurrences: 0 })
+  assert.deepEqual(committed, { visits: 0, occurrences: 0, covered: [] })
 })
 
 test('a successful run keeps the visit and the occurrence of each created slot', async () => {
   const committed = setup(false)
   assert.equal((await processRecurringBookings(now)).created, 4)
-  assert.deepEqual(committed, { visits: 4, occurrences: 4 })
+  assert.deepEqual(committed, { visits: 4, occurrences: 4, covered: [true, true, true, true] })
+})
+
+test('the plan covers its included visits and only the exceeding slot is charged', async () => {
+  const committed = setup(false, {}, { includedVisits: 3 })
+  await processRecurringBookings(now)
+  assert.deepEqual(committed.covered, [true, true, true, false])
+})
+
+test('a renewed period starts the visit counter once, not once per slot', async () => {
+  const lastPeriod = { currentPeriodStart: new Date('2026-07-01T00:00:00.000Z'), currentPeriodEnd: new Date('2026-07-31T00:00:00.000Z') }
+  const committed = setup(false, { ...lastPeriod, visitsUsed: 2 }, { includedVisits: 2 })
+  await processRecurringBookings(now)
+  assert.deepEqual(committed.covered, [true, true, false, false])
+  assert.equal(committed.visits, 2)
 })
