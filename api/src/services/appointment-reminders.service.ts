@@ -39,7 +39,20 @@ interface ReminderAppointment {
     remindersEnabled: boolean
     reminderHoursBefore: number[]
   }
-  reminders: Array<{ kind: string; channel: string }>
+  reminders: ReminderAttempt[]
+}
+
+interface ReminderAttempt {
+  id: string
+  kind: string
+  channel: string
+  deliveredOk: boolean
+  /** Next attempt while the reminder is not delivered. */
+  availableAt: Date
+  /** First attempt. */
+  sentAt: Date
+  /** Set when Telegram refused the chat for good, so nobody tries again. */
+  processedAt: Date | null
 }
 
 export interface ReminderDatabase {
@@ -51,6 +64,7 @@ export interface ReminderDatabase {
   appointmentReminder: {
     create(input: unknown): Promise<{ id: string }>
     update(input: unknown): Promise<unknown>
+    updateMany(input: unknown): Promise<{ count: number }>
   }
 }
 
@@ -114,6 +128,8 @@ interface ProcessReminderOptions {
   now?: Date
 }
 
+const firstRetryMs = 5 * 60_000
+
 const reminderKinds = new Map<number, ReminderKind>([[24, '24h'], [2, '2h']])
 
 export async function processAppointmentReminders(
@@ -143,7 +159,10 @@ export async function processAppointmentReminders(
           reminderHoursBefore: true,
         },
       },
-      reminders: { where: { channel: 'telegram' }, select: { kind: true, channel: true } },
+      reminders: {
+        where: { channel: 'telegram' },
+        select: { id: true, kind: true, channel: true, deliveredOk: true, availableAt: true, sentAt: true, processedAt: true },
+      },
     },
     orderBy: { scheduledAt: 'asc' },
   })
@@ -151,38 +170,24 @@ export async function processAppointmentReminders(
 
   for (const appointment of appointments) {
     const kind = dueReminderKind(appointment, now)
-    if (!kind || appointment.reminders.some((item) => item.kind === kind && item.channel === 'telegram')) {
+    const previous = appointment.reminders.find((item) => item.kind === kind && item.channel === 'telegram')
+    if (!kind || (previous && !canRetry(previous, now))) {
       result.skipped += 1
       continue
     }
 
-    let reminder: { id: string }
-    try {
-      reminder = await database.appointmentReminder.create({
-        data: {
-          appointmentId: appointment.id,
-          recipientId: appointment.user.id,
-          barbershopId: appointment.barbershop.id,
-          kind,
-          channel: 'telegram',
-          deduplicationKey: `customer:${appointment.id}:${appointment.user.id}:${kind}:telegram`,
-          availableAt: now,
-          sentAt: now,
-          deliveredOk: false,
-        },
-      })
-    } catch (error) {
-      if (isUniqueConstraintError(error)) {
-        result.skipped += 1
-        continue
-      }
-      throw error
+    const reminderId = previous
+      ? await claimRetry(database, previous, now)
+      : await createReminder(database, appointment, kind, now)
+    if (!reminderId) {
+      result.skipped += 1
+      continue
     }
 
     try {
       await send(
         appointment.user.telegramId!,
-        reminderMessage(appointment, kind),
+        reminderMessage(appointment, kind, now),
         kind === '24h' && appointment.status === 'PENDING' ? {
           reply_markup: {
             inline_keyboard: [[{
@@ -193,20 +198,71 @@ export async function processAppointmentReminders(
         } : undefined,
       )
       await database.appointmentReminder.update({
-        where: { id: reminder.id },
+        where: { id: reminderId },
         data: { deliveredOk: true, error: null },
       })
       result.sent += 1
     } catch (error) {
       await database.appointmentReminder.update({
-        where: { id: reminder.id },
-        data: { deliveredOk: false, error: errorMessage(error) },
+        where: { id: reminderId },
+        data: { deliveredOk: false, error: errorMessage(error), ...(isPermanentFailure(error) ? { processedAt: now } : {}) },
       })
       result.failed += 1
     }
   }
 
   return result
+}
+
+const canRetry = (reminder: ReminderAttempt, now: Date): boolean => (
+  !reminder.deliveredOk && !reminder.processedAt && reminder.availableAt <= now
+)
+
+/** 5, 10, 20, 40 minutes...: the wait doubles, so a long outage does not flood Telegram. */
+const nextAttempt = (firstAttempt: Date, now: Date): Date => (
+  new Date(now.getTime() + Math.max(firstRetryMs, now.getTime() - firstAttempt.getTime()))
+)
+
+/** Reserves the retry by moving the next attempt; a second API instance finds nothing to move. */
+async function claimRetry(database: ReminderDatabase, reminder: ReminderAttempt, now: Date): Promise<string | null> {
+  const claimed = await database.appointmentReminder.updateMany({
+    where: { id: reminder.id, deliveredOk: false, availableAt: reminder.availableAt },
+    data: { availableAt: nextAttempt(reminder.sentAt, now) },
+  })
+  return claimed.count === 1 ? reminder.id : null
+}
+
+async function createReminder(
+  database: ReminderDatabase,
+  appointment: ReminderAppointment,
+  kind: ReminderKind,
+  now: Date,
+): Promise<string | null> {
+  try {
+    const reminder = await database.appointmentReminder.create({
+      data: {
+        appointmentId: appointment.id,
+        recipientId: appointment.user.id,
+        barbershopId: appointment.barbershop.id,
+        kind,
+        channel: 'telegram',
+        deduplicationKey: `customer:${appointment.id}:${appointment.user.id}:${kind}:telegram`,
+        availableAt: nextAttempt(now, now),
+        sentAt: now,
+        deliveredOk: false,
+      },
+    })
+    return reminder.id
+  } catch (error) {
+    if (isUniqueConstraintError(error)) return null
+    throw error
+  }
+}
+
+/** Telegram answers 400 (chat not found) or 403 (bot blocked): trying again gives the same answer. */
+function isPermanentFailure(error: unknown): boolean {
+  const code = (error as { response?: { error_code?: number } } | null)?.response?.error_code
+  return code === 400 || code === 403
 }
 
 export async function enqueueStaffAppointmentNotification(
@@ -425,20 +481,21 @@ function dueReminderKind(appointment: ReminderAppointment, now: Date): ReminderK
   return dueHours ? reminderKinds.get(dueHours)! : null
 }
 
-function reminderMessage(appointment: ReminderAppointment, kind: ReminderKind): string {
-  const date = new Intl.DateTimeFormat('pt-BR', {
+function reminderMessage(appointment: ReminderAppointment, kind: ReminderKind, now: Date): string {
+  const dateFormat = new Intl.DateTimeFormat('pt-BR', {
     timeZone: appointment.barbershop.timezone,
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
-  }).format(appointment.scheduledAt)
+  })
+  const date = dateFormat.format(appointment.scheduledAt)
   const time = new Intl.DateTimeFormat('pt-BR', {
     timeZone: appointment.barbershop.timezone,
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
   }).format(appointment.scheduledAt)
-  const anticipation = kind === '24h' ? 'amanhã' : 'em cerca de 2 horas'
+  const anticipation = kind === '2h' ? 'em cerca de 2 horas' : date === dateFormat.format(now) ? 'hoje' : 'amanhã'
   return [
     `Olá, ${appointment.user.name}! 💈`,
     '',
