@@ -1,44 +1,42 @@
 # AGENTS.md
 
-Meu Barbeiro: online appointment scheduling for barbers, with a unique booking link per barber, services and prices, an admin dashboard (daily and weekly view, revenue) and automatic reminders to reduce no-shows. pnpm monorepo: `api/` (Node, Prisma) and `web/` (React).
-
-## Stack
-
-- Web: React 19, Vite 8, Tailwind CSS v4, TypeScript, Playwright (e2e)
-- API: Node.js, Prisma (`api/prisma/schema.prisma`, `api/prisma/migrations/`)
-- Deploy: Docker, Nginx, K3s, ArgoCD (`deploy/k8s/api.yaml`, `docs/DEPLOY.md`)
-- Package manager: pnpm (`pnpm-lock.yaml`, `pnpm-workspace.yaml`)
+Meu Barbeiro: booking and management for barbershops, multi-tenant. pnpm monorepo with `api/` (Express, Prisma, PostgreSQL) and `web/` (React 19, Vite, Tailwind v4, Sonido).
 
 ## Commands
 
 ```bash
-pnpm install                       # postinstall runs prisma generate
-pnpm dev                           # web dev server
-pnpm dev:full                      # api and web together
-pnpm build                         # build api and web
-pnpm lint                          # web eslint, zero warnings allowed
-pnpm test                          # api (tsx --test) and web (vitest)
-pnpm test:e2e                      # web Playwright suite
-pnpm --filter api prisma:migrate   # dev migration (creates a new migration)
-pnpm --filter api prisma:migrate:deploy
-pnpm --filter api exec tsx src/seed.ts
+pnpm install                # also runs prisma generate
+pnpm dev                    # web on :5173 in demo mode, no API or database
+pnpm dev:full               # web and API; needs PostgreSQL and api/.env
+pnpm lint                   # web only, zero warnings allowed
+pnpm test                   # api (node:test through tsx) and web (Vitest)
+pnpm build                  # tsc for the api, tsc and vite build for the web
+pnpm test:e2e               # Playwright in demo mode, starts the web on :5173
+pnpm --filter api prisma:migrate        # create a migration
+pnpm --filter api exec tsx src/seed.ts  # demo barbershop in the database
 ```
 
-## Structure
+One file: `cd api && npx tsx --test src/lib/schedule.test.ts`, or `cd web && npx vitest run src/lib/hours.test.ts`. For E2E without a downloaded browser, set `PLAYWRIGHT_CHROME_PATH`.
 
-- `api/src/domain/` - business rules (plans, scheduling); `api/src/routes/` - HTTP routes; `api/src/server.ts` - entry point
-- `api/prisma/` - schema and migrations
-- `web/src/lib/` - client helpers (plans, API access); web UI in `web/src/`
-- `deploy/k8s/` - Kubernetes manifests synced by ArgoCD
-- `docs/` - deploy and project docs
-- `local/` - dev harness: mock payment server, smoke script, persona runner, and task specs (`local/tasks/t*.md`)
-- `.opencode/agent/` - OpenCode agent configs (persona, reviewer)
+## Map
 
-## Conventions
+- `api/src/app.ts`: middleware and route registration. `api/src/server.ts`: startup and periodic jobs.
+- `api/src/routes/*.routes.ts`: one file per area, tests beside them. `api/src/lib/` and `api/src/domain/`: pure rules, tested without a database.
+- `api/src/services/`: reminders, recurring bookings, Telegram. `api/src/integrations/mercado-pago.ts`: payments.
+- `api/src/middleware/`: session, tenant (`barbershop.ts`) and expired-plan lock (`subscription.ts`).
+- `web/src/lib/repository.ts`: every data call of the web, with two implementations: API and demo.
+- `web/src/features/<area>/`: screens (client, barber, admin, public, onboarding). `web/src/components/ui/`: Navalha components over Sonido; see `docs/DESIGN_SYSTEM.md`.
+- `local/`: Mercado Pago mock (`mp-mock/`), smoke script and test personas.
 
-- Web lint runs with `--max-warnings 0`; fix warnings, do not raise the limit.
-- API tests use `node --test` through `tsx`; web unit tests use Vitest on `web/src`.
-- Schema changes need a migration in `api/prisma/migrations/`; run `prisma:migrate:deploy` in CI, never edit an applied migration.
+## Rules
+
+- Every query is scoped to the barbershop in the request. A route that reads or writes by id must also filter by `barbershopId`.
+- A new `repository.ts` method needs both branches: `mockEnabled` and API. The E2E suite only sees the demo one.
+- Dates belong to the barbershop's time zone, not to the browser or the server.
+- A booking can be taken while the user decides. Conflict checks live in the API; never trust the slots shown by the web.
+- Prices are in cents in `*Cents` columns. Payment status changes only through the verified webhook.
+- Schema changes need a migration in `api/prisma/migrations/`. Never edit one that was applied.
+- User-facing text in Brazilian Portuguese. Check screens at 390 px and in both themes.
 
 <!-- base-actions-main-policy -->
 ## GitHub Actions — padrão obrigatório (@main)
@@ -54,6 +52,9 @@ pnpm --filter api exec tsx src/seed.ts
 
 ## Gotchas
 
-- Env vars (names only): API `DATABASE_URL`, `PORT`, `TELEGRAM_BOT_TOKEN`; web `VITE_API_URL` (backend URL). Copy from `.env.example`; never commit real values.
-- Docker image builds on push to `master` (`docker-build.yml`).
-- Production domain: barbeiro.antonio-code.duckdns.org (served by Nginx on K3s).
+- Demo accounts exist only in `vite dev`; `import.meta.env.DEV` removes them from the build. Do not import mock data elsewhere.
+- Vite allows one dev server per folder: stop `pnpm dev` before `pnpm test:e2e`.
+- Reminders need both `TELEGRAM_BOT_TOKEN` and `REMINDERS_ENABLED=true`. Never set them locally with a real token.
+- In `production`, the API requires `SESSION_SECRET` and an `ADMIN_PASSWORD` of 12 characters or more.
+- Environment variables are listed in `docs/CONFIGURATION.md`. Update it with the `.env.example` files, and never commit real values.
+- A push to `master` publishes the web and API images (`docker-build.yml`).
