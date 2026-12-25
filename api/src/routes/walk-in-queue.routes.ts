@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { z } from 'zod'
+import { blockingAppointments, lockBarberAgenda } from '../lib/barber-agenda.js'
 import { prisma } from '../lib/prisma.js'
 import { availabilitySlots, dateAtLocalTime, validateAppointmentSchedule } from '../lib/schedule.js'
 import { fitNow, scheduleWalkInQueue } from '../lib/walk-in-queue.js'
@@ -294,17 +295,11 @@ queueRouter.post('/:id/call', requireBarbershopRole('OWNER', 'ADMIN', 'BARBER'),
   }
   const totalDuration = orderedServices.reduce((total, service) => total + (service?.duration ?? 0), 0)
   const transaction = prisma.$transaction(async (tx) => {
+    await lockBarberAgenda(tx, barberId)
     const latest = await tx.walkInQueue.findFirst({ where: { id, barbershopId: barbershop.id, status: 'WAITING' } })
-    if (!latest) throw new QueueConflictError('Esta pessoa não está mais aguardando')
-    const scheduled = await tx.appointment.findMany({
-      where: {
-        barbershopId: barbershop.id,
-        barberId,
-        status: { in: ['PENDING', 'CONFIRMED'] },
-        OR: [{ paymentStatus: { not: 'PENDING' } }, { paymentExpiresAt: { gt: now } }],
-      },
-      include: { service: true },
-    })
+    // The conditional claim makes a concurrent call of the same person fail instead of booking twice.
+    const claimed = latest && await tx.walkInQueue.updateMany({ where: { id, status: 'WAITING' }, data: { status: 'IN_SERVICE' } })
+    if (!latest || claimed?.count !== 1) throw new QueueConflictError('Esta pessoa não está mais aguardando')
     const scheduleError = validateAppointmentSchedule({
       scheduledAt: now,
       duration: totalDuration,
@@ -313,7 +308,7 @@ queueRouter.post('/:id/call', requireBarbershopRole('OWNER', 'ADMIN', 'BARBER'),
       holidays: context.holidays,
       barberSchedule: context.schedules.filter((item) => item.barberId === barberId),
       absences: context.absences.filter((item) => item.barberId === barberId),
-      scheduled: scheduled.map((item) => ({ scheduledAt: item.scheduledAt, duration: item.service.duration })),
+      scheduled: await blockingAppointments(tx, barbershop.id, barberId, now),
       now: new Date(now.getTime() - 1),
     })
     if (scheduleError) throw new QueueConflictError(scheduleError.message)
@@ -348,7 +343,7 @@ queueRouter.post('/:id/call', requireBarbershopRole('OWNER', 'ADMIN', 'BARBER'),
       data: { status: 'IN_SERVICE', calledAt: now, userId: customer.id, barberId, estimatedMinutes: 0 },
     })
     return created
-  }, { isolationLevel: 'Serializable' })
+  })
   let appointments: Awaited<typeof transaction>
   try {
     appointments = await transaction

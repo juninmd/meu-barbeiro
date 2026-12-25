@@ -1,8 +1,10 @@
+import type { Prisma } from '@prisma/client'
 import { Router } from 'express'
 import { z } from 'zod'
 import { calculateCommissionCents, calculateDepositCents } from '../domain/billing.js'
 import { mercadoPagoClient, sellerAccessToken } from '../lib/mercado-pago-config.js'
 import { cancellationQuote, cancellationReasonError, type CancellationRole } from '../lib/cancellation-policy.js'
+import { blockingAppointments, BookingError, lockBarberAgenda, refuse, SlotTakenError } from '../lib/barber-agenda.js'
 import { claimMembershipVisit, membershipBenefit, type MembershipVisitDatabase } from '../lib/customer-membership.js'
 import { prisma } from '../lib/prisma.js'
 import { availabilitySlots, dateAtLocalTime, validateAppointmentSchedule, validateRescheduleStatus } from '../lib/schedule.js'
@@ -11,6 +13,7 @@ import { requireBarbershopRole, resolveBarbershop } from '../middleware/barbersh
 import { enqueueStaffAppointmentNotification, type StaffAppointmentEvent } from '../services/appointment-reminders.service.js'
 
 const router = Router()
+const maxBarberAttempts = 5
 const includeRelations = {
   user: true,
   barber: true,
@@ -397,93 +400,8 @@ router.post('/', async (req, res) => {
     scheduledAt: z.coerce.date(),
   }).parse(req.body)
 
-  const barberId = input.barberId === 'any'
-    ? await selectAvailableBarber(barbershop, input.serviceId, input.scheduledAt)
-    : input.barberId
-  if (!barberId) {
-    res.status(409).json({ message: 'Este horário acabou de ser reservado' })
-    return
-  }
-  const appointmentInput = { ...input, barberId }
-
-  const [service, barber, scheduled, holidays, barberAvailability] = await Promise.all([
-    prisma.service.findUnique({
-      where: { barbershopId_id: { barbershopId: barbershop.id, id: input.serviceId } },
-    }),
-    prisma.user.findFirst({
-      where: {
-        id: appointmentInput.barberId,
-        memberships: { some: { barbershopId: barbershop.id, role: { in: ['OWNER', 'ADMIN', 'BARBER'] } } },
-      },
-    }),
-    prisma.appointment.findMany({
-      where: {
-        barbershopId: barbershop.id,
-        barberId: appointmentInput.barberId,
-        status: { in: ['PENDING', 'CONFIRMED'] },
-        OR: [
-          { paymentStatus: { not: 'PENDING' } },
-          { paymentExpiresAt: { gt: new Date() } },
-        ],
-      },
-      include: { service: true },
-    }),
-    prisma.holiday.findMany({
-      where: { barbershopId: barbershop.id },
-      select: { date: true, description: true },
-    }),
-    loadBarberAvailability(barbershop.id, appointmentInput.barberId),
-  ])
-  if (!service?.active || !barber) {
-    res.status(400).json({ message: 'Serviço ou barbeiro inválido' })
-    return
-  }
-  const scheduleError = validateAppointmentSchedule({
-    scheduledAt: input.scheduledAt,
-    duration: service.duration,
-    timezone: barbershop.timezone,
-    businessHours: barbershop.businessHours,
-    holidays,
-    barberSchedule: barberAvailability.schedule,
-    absences: barberAvailability.absences,
-    scheduled: scheduled.map((item) => ({
-      id: item.id,
-      scheduledAt: item.scheduledAt,
-      duration: item.service.duration,
-    })),
-  })
-  if (scheduleError) {
-    res.status(scheduleError.code === 'conflict' ? 409 : 400).json({ message: scheduleError.message })
-    return
-  }
-
-  const membershipVisit = await claimMembershipVisit({
-    database: membershipVisitDatabase, barbershopId: barbershop.id, userId: user.id, serviceId: service.id, now: new Date(),
-  })
-  const depositPolicy = { type: barbershop.depositType, value: barbershop.depositValue }
-  const paymentAmountCents = membershipVisit.covered ? 0 : calculateDepositCents(service.priceCents, depositPolicy)
-  const commissionCents = paymentAmountCents > 0
-    ? calculateCommissionCents(service.priceCents, barbershop.commissionBps)
-    : 0
-  if (paymentAmountCents > 0 && !barbershop.mercadoPagoSellerId) {
-    res.status(409).json({ message: 'Pagamento online ainda não foi conectado pela barbearia' })
-    return
-  }
-
-  const paymentExpiresAt = paymentAmountCents > 0 ? new Date(Date.now() + 15 * 60_000) : null
-  const appointment = await prisma.appointment.create({
-    data: {
-      ...appointmentInput,
-      barbershopId: barbershop.id,
-      userId: user.id,
-      ...(membershipVisit.covered ? { customerSubscriptionId: membershipVisit.subscriptionId } : {}),
-      paymentStatus: paymentAmountCents > 0 ? 'PENDING' : 'NOT_REQUIRED',
-      paymentAmountCents,
-      commissionCents,
-      paymentExpiresAt,
-    },
-    include: includeRelations,
-  })
+  const { appointment, service, depositPolicy } = await bookCustomerAppointment(barbershop, user, input)
+  const { paymentAmountCents, paymentExpiresAt } = appointment
 
   let checkoutUrl: string | null = null
   if (paymentAmountCents > 0) {
@@ -552,22 +470,13 @@ router.post('/walk-in', requireBarbershopRole('OWNER', 'ADMIN', 'BARBER'), async
     return
   }
 
-  const [service, barber, scheduled, holidays, barberAvailability] = await Promise.all([
+  const [service, barber, holidays, barberAvailability] = await Promise.all([
     prisma.service.findUnique({ where: { barbershopId_id: { barbershopId: barbershop.id, id: input.serviceId } } }),
     prisma.user.findFirst({
       where: {
         id: input.barberId,
         memberships: { some: { barbershopId: barbershop.id, role: { in: ['OWNER', 'ADMIN', 'BARBER'] } } },
       },
-    }),
-    prisma.appointment.findMany({
-      where: {
-        barbershopId: barbershop.id,
-        barberId: input.barberId,
-        status: { in: ['PENDING', 'CONFIRMED'] },
-        OR: [{ paymentStatus: { not: 'PENDING' } }, { paymentExpiresAt: { gt: new Date() } }],
-      },
-      include: { service: true },
     }),
     prisma.holiday.findMany({ where: { barbershopId: barbershop.id }, select: { date: true, description: true } }),
     loadBarberAvailability(barbershop.id, input.barberId),
@@ -576,59 +485,50 @@ router.post('/walk-in', requireBarbershopRole('OWNER', 'ADMIN', 'BARBER'), async
     res.status(400).json({ message: 'Serviço ou barbeiro inválido' })
     return
   }
-  const scheduleError = validateAppointmentSchedule({
-    scheduledAt: input.scheduledAt,
-    duration: service.duration,
-    timezone: barbershop.timezone,
-    businessHours: barbershop.businessHours,
-    holidays,
-    barberSchedule: barberAvailability.schedule,
-    absences: barberAvailability.absences,
-    scheduled: scheduled.map((item) => ({ id: item.id, scheduledAt: item.scheduledAt, duration: item.service.duration })),
-  })
-  if (scheduleError) {
-    res.status(scheduleError.code === 'conflict' ? 409 : 400).json({ message: scheduleError.message })
-    return
-  }
-
-  const identification = 'customer' in input ? input.customer : input
-  let customer
-  if ('userId' in identification) {
-    customer = await prisma.user.findFirst({ where: { id: identification.userId, role: 'CUSTOMER' } })
-    if (!customer) {
-      res.status(400).json({ message: 'Cliente inválido' })
-      return
-    }
-  } else {
-    const phone = identification.phone?.replace(/\D/g, '') || null
-    if (identification.phone && (!phone || phone.length < 8 || phone.length > 15)) {
-      res.status(400).json({ message: 'Telefone inválido' })
-      return
-    }
-    customer = phone ? await prisma.user.findUnique({ where: { phone } }) : null
-    if (customer && customer.role !== 'CUSTOMER') {
-      res.status(409).json({ message: 'Telefone já pertence a um usuário da barbearia' })
-      return
-    }
-    customer ??= await prisma.user.create({
-      data: { name: identification.name, phone, role: 'CUSTOMER', email: null, googleId: null },
-    })
-  }
-
-  const appointment = await prisma.appointment.create({
-    data: {
-      barbershopId: barbershop.id,
-      userId: customer.id,
-      barberId: input.barberId,
-      serviceId: input.serviceId,
+  const appointment = await prisma.$transaction(async (tx) => {
+    await lockBarberAgenda(tx, input.barberId)
+    const scheduleError = validateAppointmentSchedule({
       scheduledAt: input.scheduledAt,
-      status: 'CONFIRMED',
-      paymentStatus: 'NOT_REQUIRED',
-      paymentAmountCents: 0,
-      commissionCents: 0,
-      paymentExpiresAt: null,
-    },
-    include: includeRelations,
+      duration: service.duration,
+      timezone: barbershop.timezone,
+      businessHours: barbershop.businessHours,
+      holidays,
+      barberSchedule: barberAvailability.schedule,
+      absences: barberAvailability.absences,
+      scheduled: await blockingAppointments(tx, barbershop.id, input.barberId),
+    })
+    if (scheduleError) throw refuse(scheduleError)
+
+    const identification = 'customer' in input ? input.customer : input
+    let customer
+    if ('userId' in identification) {
+      customer = await tx.user.findFirst({ where: { id: identification.userId, role: 'CUSTOMER' } })
+      if (!customer) throw new BookingError(400, 'Cliente inválido')
+    } else {
+      const phone = identification.phone?.replace(/\D/g, '') || null
+      if (identification.phone && (!phone || phone.length < 8 || phone.length > 15)) throw new BookingError(400, 'Telefone inválido')
+      customer = phone ? await tx.user.findUnique({ where: { phone } }) : null
+      if (customer && customer.role !== 'CUSTOMER') throw new BookingError(409, 'Telefone já pertence a um usuário da barbearia')
+      customer ??= await tx.user.create({
+        data: { name: identification.name, phone, role: 'CUSTOMER', email: null, googleId: null },
+      })
+    }
+
+    return tx.appointment.create({
+      data: {
+        barbershopId: barbershop.id,
+        userId: customer.id,
+        barberId: input.barberId,
+        serviceId: input.serviceId,
+        scheduledAt: input.scheduledAt,
+        status: 'CONFIRMED',
+        paymentStatus: 'NOT_REQUIRED',
+        paymentAmountCents: 0,
+        commissionCents: 0,
+        paymentExpiresAt: null,
+      },
+      include: includeRelations,
+    })
   })
   await queueStaffNotificationSafely({
     type: 'NEW_APPOINTMENT',
@@ -717,50 +617,33 @@ router.patch('/:id', async (req, res) => {
     }
 
     const now = new Date()
-    const [scheduled, holidays, barberAvailability] = await Promise.all([
-      prisma.appointment.findMany({
-        where: {
-          barbershopId: appointment.barbershopId,
-          barberId: appointment.barberId,
-          status: { in: ['PENDING', 'CONFIRMED'] },
-          OR: [
-            { paymentStatus: { not: 'PENDING' } },
-            { paymentExpiresAt: { gt: now } },
-          ],
-        },
-        include: { service: true },
-      }),
+    const [holidays, barberAvailability] = await Promise.all([
       prisma.holiday.findMany({
         where: { barbershopId: barbershop.id },
         select: { date: true, description: true },
       }),
       loadBarberAvailability(barbershop.id, appointment.barberId),
     ])
-    const scheduleError = validateAppointmentSchedule({
-      scheduledAt: input.scheduledAt,
-      duration: appointment.service.duration,
-      timezone: barbershop.timezone,
-      businessHours: barbershop.businessHours,
-      holidays,
-      barberSchedule: barberAvailability.schedule,
-      absences: barberAvailability.absences,
-      scheduled: scheduled.map((item) => ({
-        id: item.id,
-        scheduledAt: item.scheduledAt,
-        duration: item.service.duration,
-      })),
-      excludeAppointmentId: appointment.id,
-      now,
-    })
-    if (scheduleError) {
-      res.status(scheduleError.code === 'conflict' ? 409 : 400).json({ message: scheduleError.message })
-      return
-    }
-
-    const updated = await prisma.appointment.update({
-      where: { id: appointment.id },
-      data: { scheduledAt: input.scheduledAt, customerConfirmedAt: null },
-      include: includeRelations,
+    const updated = await prisma.$transaction(async (tx) => {
+      await lockBarberAgenda(tx, appointment.barberId)
+      const scheduleError = validateAppointmentSchedule({
+        scheduledAt: input.scheduledAt,
+        duration: appointment.service.duration,
+        timezone: barbershop.timezone,
+        businessHours: barbershop.businessHours,
+        holidays,
+        barberSchedule: barberAvailability.schedule,
+        absences: barberAvailability.absences,
+        scheduled: await blockingAppointments(tx, barbershop.id, appointment.barberId, now),
+        excludeAppointmentId: appointment.id,
+        now,
+      })
+      if (scheduleError) throw refuse(scheduleError)
+      return tx.appointment.update({
+        where: { id: appointment.id },
+        data: { scheduledAt: input.scheduledAt, customerConfirmedAt: null },
+        include: includeRelations,
+      })
     })
     await queueStaffNotificationSafely({
       type: 'RESCHEDULE',
@@ -990,8 +873,91 @@ async function customerNoShowCounts(barbershopId: string, userIds: string[]): Pr
   return new Map(counts.map((item) => [item.userId, item._count._all]))
 }
 
+type BarbershopContext = NonNullable<Express.Request['barbershop']>
+
+/** With 'any', losing the race for one barber falls through to the next one that is still free. */
+async function bookCustomerAppointment(
+  barbershop: BarbershopContext,
+  user: SessionUser,
+  input: { barberId: string; serviceId: string; scheduledAt: Date },
+) {
+  for (let attempt = 1; ; attempt += 1) {
+    const barberId = input.barberId === 'any'
+      ? await selectAvailableBarber(barbershop, input.serviceId, input.scheduledAt)
+      : input.barberId
+    if (!barberId) throw new BookingError(409, 'Este horário acabou de ser reservado')
+    try {
+      return await bookWithBarber(barbershop, user, { ...input, barberId })
+    } catch (error) {
+      if (input.barberId !== 'any' || !(error instanceof SlotTakenError) || attempt === maxBarberAttempts) throw error
+    }
+  }
+}
+
+async function bookWithBarber(
+  barbershop: BarbershopContext,
+  user: SessionUser,
+  input: { barberId: string; serviceId: string; scheduledAt: Date },
+) {
+  const [service, barber, holidays, barberAvailability] = await Promise.all([
+    prisma.service.findUnique({
+      where: { barbershopId_id: { barbershopId: barbershop.id, id: input.serviceId } },
+    }),
+    prisma.user.findFirst({
+      where: {
+        id: input.barberId,
+        memberships: { some: { barbershopId: barbershop.id, role: { in: ['OWNER', 'ADMIN', 'BARBER'] } } },
+      },
+    }),
+    prisma.holiday.findMany({
+      where: { barbershopId: barbershop.id },
+      select: { date: true, description: true },
+    }),
+    loadBarberAvailability(barbershop.id, input.barberId),
+  ])
+  if (!service?.active || !barber) throw new BookingError(400, 'Serviço ou barbeiro inválido')
+
+  const depositPolicy = { type: barbershop.depositType, value: barbershop.depositValue }
+  const appointment = await prisma.$transaction(async (tx) => {
+    await lockBarberAgenda(tx, input.barberId)
+    const scheduleError = validateAppointmentSchedule({
+      scheduledAt: input.scheduledAt,
+      duration: service.duration,
+      timezone: barbershop.timezone,
+      businessHours: barbershop.businessHours,
+      holidays,
+      barberSchedule: barberAvailability.schedule,
+      absences: barberAvailability.absences,
+      scheduled: await blockingAppointments(tx, barbershop.id, input.barberId),
+    })
+    if (scheduleError) throw refuse(scheduleError)
+
+    const membershipVisit = await claimMembershipVisit({
+      database: membershipVisitDatabase(tx), barbershopId: barbershop.id, userId: user.id, serviceId: service.id, now: new Date(),
+    })
+    const paymentAmountCents = membershipVisit.covered ? 0 : calculateDepositCents(service.priceCents, depositPolicy)
+    if (paymentAmountCents > 0 && !barbershop.mercadoPagoSellerId) {
+      throw new BookingError(409, 'Pagamento online ainda não foi conectado pela barbearia')
+    }
+    return tx.appointment.create({
+      data: {
+        ...input,
+        barbershopId: barbershop.id,
+        userId: user.id,
+        ...(membershipVisit.covered ? { customerSubscriptionId: membershipVisit.subscriptionId } : {}),
+        paymentStatus: paymentAmountCents > 0 ? 'PENDING' : 'NOT_REQUIRED',
+        paymentAmountCents,
+        commissionCents: paymentAmountCents > 0 ? calculateCommissionCents(service.priceCents, barbershop.commissionBps) : 0,
+        paymentExpiresAt: paymentAmountCents > 0 ? new Date(Date.now() + 15 * 60_000) : null,
+      },
+      include: includeRelations,
+    })
+  })
+  return { appointment, service, depositPolicy }
+}
+
 async function selectAvailableBarber(
-  barbershop: NonNullable<Express.Request['barbershop']>,
+  barbershop: BarbershopContext,
   serviceId: string,
   scheduledAt: Date,
 ): Promise<string | null> {
@@ -1096,15 +1062,15 @@ function weekdayInTimezone(date: string, timezone: string): number {
 
 export { router as appointmentsRoutes }
 
-const membershipVisitDatabase: MembershipVisitDatabase = {
-  findSubscription: (barbershopId, userId) => prisma.customerSubscription.findFirst({
+const membershipVisitDatabase = (tx: Prisma.TransactionClient): MembershipVisitDatabase => ({
+  findSubscription: (barbershopId, userId) => tx.customerSubscription.findFirst({
     where: { barbershopId, userId }, include: { plan: true }, orderBy: { createdAt: 'desc' },
   }),
-  updatePeriod: async (id, period) => { await prisma.customerSubscription.update({ where: { id }, data: period }) },
+  updatePeriod: async (id, period) => { await tx.customerSubscription.update({ where: { id }, data: period }) },
   incrementVisit: async (id, expectedVisitsUsed) => {
-    const updated = await prisma.customerSubscription.updateMany({
+    const updated = await tx.customerSubscription.updateMany({
       where: { id, status: 'ACTIVE', visitsUsed: expectedVisitsUsed }, data: { visitsUsed: { increment: 1 } },
     })
     return updated.count === 1
   },
-}
+})
