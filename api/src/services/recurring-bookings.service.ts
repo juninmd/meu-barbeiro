@@ -48,24 +48,26 @@ export async function processRecurringBookings(now = new Date()): Promise<{ crea
         result.pending += 1
         continue
       }
-      const period = normalizeSubscriptionPeriod(booking.subscription, booking.subscription.plan.intervalDays, now)
-      if (period.currentPeriodStart.getTime() !== booking.subscription.currentPeriodStart.getTime()) {
-        await prisma.customerSubscription.update({ where: { id: booking.subscription.id }, data: period })
-      }
-      const benefit = membershipBenefit({ ...booking.subscription, ...period }, booking.subscription.plan, services[0]!.id, now)
       const depositPolicy = { type: booking.barbershop.depositType, value: booking.barbershop.depositValue }
       const priceCents = services.reduce((total, service) => total + service.priceCents, 0)
       // One transaction: a failed insert must not keep the visit, or every 5-minute retry would consume another one.
       const { appointment, paymentAmountCents } = await prisma.$transaction(async (tx) => {
+        // Read again for each date: the visit counter and the period move with every slot created in this loop.
+        const subscription = await tx.customerSubscription.findUniqueOrThrow({ where: { id: booking.subscription.id }, include: { plan: true } })
+        const period = normalizeSubscriptionPeriod(subscription, subscription.plan.intervalDays, now)
+        if (period.currentPeriodStart.getTime() !== subscription.currentPeriodStart.getTime()) {
+          await tx.customerSubscription.update({ where: { id: subscription.id }, data: period })
+        }
+        const benefit = membershipBenefit({ ...subscription, ...period }, subscription.plan, services[0]!.id, now)
         const covered = benefit.covered && (await tx.customerSubscription.updateMany({
-          where: { id: booking.subscription.id, status: 'ACTIVE', visitsUsed: period.visitsUsed }, data: { visitsUsed: { increment: 1 } },
+          where: { id: subscription.id, status: 'ACTIVE', visitsUsed: period.visitsUsed }, data: { visitsUsed: { increment: 1 } },
         })).count === 1
         const paymentAmountCents = covered ? 0 : calculateDepositCents(priceCents, depositPolicy)
         const appointment = await tx.appointment.create({
           data: {
             barbershopId: booking.barbershopId, userId: booking.userId, barberId: booking.barberId,
             serviceId: services[0]!.id, scheduledAt, status: 'PENDING', recurringBookingId: booking.id,
-            ...(covered ? { customerSubscriptionId: booking.subscription.id } : {}),
+            ...(covered ? { customerSubscriptionId: subscription.id } : {}),
             paymentStatus: paymentAmountCents > 0 ? 'PENDING' : 'NOT_REQUIRED', paymentAmountCents,
             commissionCents: paymentAmountCents > 0 ? calculateCommissionCents(priceCents, booking.barbershop.commissionBps) : 0,
             paymentExpiresAt: paymentAmountCents > 0 ? new Date(scheduledAt.getTime() - 60 * 60_000) : null,
