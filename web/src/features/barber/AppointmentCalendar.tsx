@@ -15,7 +15,6 @@ interface AppointmentCalendarProps {
 }
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
-const weekdayFormatter = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: 'UTC' })
 const paymentLabels: Record<string, string> = {
   NOT_REQUIRED: 'Não necessário', PENDING: 'Pendente', APPROVED: 'Aprovado', REJECTED: 'Recusado', REFUNDED: 'Estornado',
 }
@@ -98,17 +97,15 @@ export function AppointmentCalendar({ barbershop, refreshKey }: AppointmentCalen
       {error && <div className="flex items-center justify-between gap-3 rounded-xl border border-danger-line bg-danger-soft p-4 text-danger-ink" role="alert"><p className="text-sm">{error}</p><button className={buttonStyles({ variant: 'ghost', size: 'sm' })} type="button" onClick={() => setRequestRevision((revision) => revision + 1)}>Tentar novamente</button></div>}
       {calendar && !loading && (
         <>
-          <div className="hidden grid-cols-7 md:grid" aria-hidden="true">{['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => <span key={day} className="p-2 text-center text-xs font-semibold text-muted">{day}</span>)}</div>
-          <div className="hidden grid-cols-7 gap-1.5 md:grid" role="group" aria-label={`Agenda de ${month}`}>
-            {Array.from({ length: firstWeekday }, (_, index) => <span className="min-h-32" key={`spacer-${index}`} />)}
-            {calendar.days.map((day) => (
-              <CalendarDayButton day={day} selected={day.date === selectedDay?.date} today={day.date === today} key={day.date} onClick={() => setSelectedDate(day.date)} onKeyDown={(event) => selectWithKeyboard(event, day)} />
-            ))}
-          </div>
-          <div className="grid gap-1.5 md:hidden">
-            {calendar.days.map((day) => (
-              <CalendarDayButton day={day} selected={day.date === selectedDay?.date} today={day.date === today} key={day.date} onClick={() => setSelectedDate(day.date)} onKeyDown={(event) => selectWithKeyboard(event, day)} mobile />
-            ))}
+          {/* No celular o mês cabe na tela e o dia tocado aparece logo abaixo: em lista, o detalhe ficava várias telas abaixo. */}
+          <div className="-mx-2 md:mx-0">
+            <div className="grid grid-cols-7 gap-1 md:gap-1.5" aria-hidden="true">{['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => <span key={day} className="py-2 text-center text-xs font-semibold text-muted">{day}</span>)}</div>
+            <div className="grid grid-cols-7 gap-1 md:gap-1.5" role="group" aria-label={`Agenda de ${month}`}>
+              {Array.from({ length: firstWeekday }, (_, index) => <span key={`spacer-${index}`} />)}
+              {calendar.days.map((day) => (
+                <CalendarDayButton day={day} selected={day.date === selectedDay?.date} today={day.date === today} key={day.date} onClick={() => setSelectedDate(day.date)} onKeyDown={(event) => selectWithKeyboard(event, day)} />
+              ))}
+            </div>
           </div>
           {selectedDay && <DayDetails day={selectedDay} showBarber={canViewAll} />}
         </>
@@ -121,22 +118,20 @@ interface CalendarDayButtonProps {
   day: AppointmentCalendarDay
   selected: boolean
   today: boolean
-  mobile?: boolean
   onClick: () => void
   onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void
 }
 
-function CalendarDayButton({ day, selected, today, mobile = false, onClick, onKeyDown }: CalendarDayButtonProps) {
+function CalendarDayButton({ day, selected, today, onClick, onKeyDown }: CalendarDayButtonProps) {
   const summary = day.appointments.slice(0, 2)
   const absent = day.absences.length > 0
   const absenceLabel = absent ? `, ${day.absences.map((absence) => `ausência: ${absence.reason}`).join(', ')}` : ''
   const label = `${dateFormatter.format(dateAtNoon(day.date))}: ${day.appointments.length} atendimento${day.appointments.length === 1 ? '' : 's'}${day.open ? '' : `, fechado, ${day.reason}`}${absenceLabel}`
   return (
     <button
-      id={mobile ? undefined : `calendar-day-${day.date}`}
+      id={`calendar-day-${day.date}`}
       className={cn(
-        'flex min-w-0 flex-col items-stretch gap-1.5 overflow-hidden rounded-xl border border-line bg-surface p-2.5 text-left text-ink transition hover:border-brand hover:bg-tint focus-visible:outline-3 focus-visible:outline-brand',
-        mobile ? 'min-h-20' : 'min-h-32',
+        'flex min-h-14 min-w-0 flex-col items-stretch gap-1.5 overflow-hidden rounded-xl border border-line bg-surface px-1 py-1.5 text-left text-ink transition hover:border-brand hover:bg-tint focus-visible:outline-3 focus-visible:outline-brand md:min-h-32 md:p-2.5',
         !day.open && 'bg-surface-3 text-muted',
         absent && 'border-dashed border-danger bg-danger-soft',
         today && 'ring-2 ring-brand ring-inset',
@@ -149,15 +144,17 @@ function CalendarDayButton({ day, selected, today, mobile = false, onClick, onKe
       onKeyDown={onKeyDown}
     >
       <span className="sr-only">{label}</span>
-      <span className="flex items-center justify-between gap-1.5" aria-hidden="true">
-        <small className="text-xs text-muted capitalize">{mobile ? weekdayFormatter.format(dateAtNoon(day.date)) : ''}</small>
-        <strong className="font-serif text-lg font-medium">{Number(day.date.slice(-2))}</strong>
-        <em className="min-w-5 rounded-full bg-brand p-0.5 text-center font-mono text-xs font-semibold text-on-brand not-italic">{day.appointments.length}</em>
+      <span className="flex flex-col items-center gap-0.5 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-1.5" aria-hidden="true">
+        <strong className="font-serif text-lg leading-tight font-medium md:col-start-2 md:leading-normal">{Number(day.date.slice(-2))}</strong>
+        <em className={cn('min-w-5 rounded-full bg-brand p-0.5 text-center font-mono text-xs font-semibold text-on-brand not-italic md:justify-self-end', day.appointments.length === 0 && 'max-md:invisible')}>{day.appointments.length}</em>
       </span>
-      {!day.open && <span className="truncate text-xs text-muted" aria-hidden="true">{day.reason}</span>}
-      {day.absences.slice(0, 1).map((absence) => <span className="truncate text-xs font-bold text-danger-ink" key={absence.id}>{absence.barberName ? `${absence.barberName}: ` : ''}{absence.reason}</span>)}
-      {summary.map((appointment) => <span className="truncate rounded-lg bg-field p-1 text-xs" key={appointment.id}>{appointment.time} · {appointment.user.name}</span>)}
-      {day.appointments.length > 2 && <span className="truncate text-xs text-muted">+ {day.appointments.length - 2} atendimento(s)</span>}
+      {/* O resumo só cabe na célula larga; no celular o mesmo conteúdo está no dia selecionado. */}
+      <span className="hidden flex-col gap-1.5 md:flex">
+        {!day.open && <span className="truncate text-xs text-muted" aria-hidden="true">{day.reason}</span>}
+        {day.absences.slice(0, 1).map((absence) => <span className="truncate text-xs font-bold text-danger-ink" key={absence.id}>{absence.barberName ? `${absence.barberName}: ` : ''}{absence.reason}</span>)}
+        {summary.map((appointment) => <span className="truncate rounded-lg bg-field p-1 text-xs" key={appointment.id}>{appointment.time} · {appointment.user.name}</span>)}
+        {day.appointments.length > 2 && <span className="truncate text-xs text-muted">+ {day.appointments.length - 2} atendimento(s)</span>}
+      </span>
     </button>
   )
 }
