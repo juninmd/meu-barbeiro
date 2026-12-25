@@ -17,6 +17,7 @@ import { LoyaltyCardPanel } from '../../components/LoyaltyCardPanel'
 import { WalkInQueuePanel } from '../../components/WalkInQueuePanel'
 import { MembershipPanel } from '../../components/MembershipPanel'
 import { formatBusinessHours, formatCurrency, formatDate, paymentLabel } from '../../lib/format'
+import { timeLeft } from '../../lib/time-left'
 import { errorMessage, repository } from '../../lib/repository'
 import type { Appointment, AppointmentAvailability, Barber, Barbershop, CancellationQuote, LastAppointment, MyReview, NewAppointment, Service, User } from '../../types'
 import { Badge } from '../../components/ui/Badge'
@@ -315,7 +316,7 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
             <p><span aria-hidden="true">$</span> Reserva expirada. O horário não está mais reservado.</p>
           ) : (
             <>
-              <p><span aria-hidden="true">$</span> {paymentLabel(appointment.paymentAmount, appointment.service.price)} {formatCurrency(appointment.paymentAmount)} · pendente{appointment.paymentExpiresAt ? ` · ${paymentTimeLeft(appointment.paymentExpiresAt, now)}` : ''}</p>
+              <p><span aria-hidden="true">$</span> {paymentLabel(appointment.paymentAmount, appointment.service.price)} {formatCurrency(appointment.paymentAmount)} · pendente{appointment.paymentExpiresAt ? ` · ${timeLeft(appointment.paymentExpiresAt, now)} para pagar` : ''}</p>
               <p>O horário só fica garantido após o pagamento.</p>
             </>
           )}
@@ -620,11 +621,6 @@ const reminderSchedule = (hours: number[] | undefined) => [...(hours ?? [24, 2])
   .sort((left, right) => right - left)
   .map((hour) => hour === 24 ? '24 horas' : `${hour} horas`)
   .join(' e ')
-
-function paymentTimeLeft(paymentExpiresAt: string, now: number) {
-  const minutes = Math.max(1, Math.ceil((new Date(paymentExpiresAt).getTime() - now) / 60_000))
-  return minutes === 1 ? 'resta 1 minuto para pagar' : `restam ${minutes} minutos para pagar`
-}
 
 function cancelDescription(appointment: Appointment, quote: CancellationQuote | null) {
   if (appointment.paymentStatus === 'APPROVED' && quote) {
