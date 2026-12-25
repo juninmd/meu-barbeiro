@@ -111,3 +111,12 @@ test('contratado vê Ajustes pessoais, mas não vê nem acessa Financeiro', asyn
   await expect(page).toHaveURL(/\/barbeiro\/hoje$/)
   await expect(page.locator('main')).toHaveAttribute('data-section', 'hoje')
 })
+
+test('o mês do calendário da agenda mantém o "de" em minúscula', async ({ page }) => {
+  await openCleanApp(page)
+  await loginAs(page, 'barbeiro')
+  await page.goto('/barbeiro/agenda')
+  const month = page.getByRole('group', { name: 'Navegação entre meses' }).locator('strong')
+  // innerText já traz o text-transform aplicado: "Julho De 2026" apareceria aqui.
+  await expect(month).toHaveText('Julho de 2026', { useInnerText: true })
+})

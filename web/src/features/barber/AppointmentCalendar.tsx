@@ -88,7 +88,7 @@ export function AppointmentCalendar({ barbershop, refreshKey }: AppointmentCalen
         </div>
         <div className="flex w-full items-center justify-between gap-3 sm:w-auto" role="group" aria-label="Navegação entre meses">
           <IconButton tone="subtle" type="button" onClick={() => setMonth(moveMonth(month, -1))} aria-label="Mostrar mês anterior"><ChevronLeft aria-hidden="true" /></IconButton>
-          <strong className="min-w-40 text-center font-serif text-base capitalize" aria-live="polite">{new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dateAtNoon(`${month}-01`))}</strong>
+          <strong className="min-w-40 text-center font-serif text-base first-letter:uppercase" aria-live="polite">{new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dateAtNoon(`${month}-01`))}</strong>
           <IconButton tone="subtle" type="button" onClick={() => setMonth(moveMonth(month, 1))} aria-label="Mostrar próximo mês"><ChevronRight aria-hidden="true" /></IconButton>
         </div>
       </div>
