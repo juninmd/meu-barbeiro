@@ -1,48 +1,43 @@
 import { useMemo, useState } from 'react'
 import { cn } from '../../lib/cn'
 import { formatCurrency } from '../../lib/format'
+import { addDays, weekdayOf, zonedDay, zonedHour } from '../../lib/shop-time'
 import type { Appointment } from '../../types'
 
 const weekdayShort = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 const defaultHours = { first: 9, last: 20 }
-const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
 
 interface Bar { label: string; value: number; title: string }
 
 /** Faturamento por dia ou semana e mapa de ocupação dia × hora, calculados da agenda carregada. */
-export function InsightsPanel({ appointments }: { appointments: Appointment[] }) {
+export function InsightsPanel({ appointments, timezone }: { appointments: Appointment[]; timezone?: string }) {
   const [range, setRange] = useState<'week' | 'month'>('week')
 
   const data = useMemo(() => {
     const done = appointments.filter((item) => item.status === 'DONE')
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
+    const today = zonedDay(new Date(), timezone)
     const revenueByDay = new Map<string, number>()
     done.forEach((item) => {
-      const key = dayKey(new Date(item.scheduledAt))
+      const key = zonedDay(item.scheduledAt, timezone)
       revenueByDay.set(key, (revenueByDay.get(key) ?? 0) + item.service.price)
     })
 
     const week: Bar[] = Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(today)
-      date.setDate(today.getDate() - 6 + index)
-      const value = revenueByDay.get(dayKey(date)) ?? 0
-      return { label: index === 6 ? 'hoje' : weekdayShort[date.getDay()]!, value, title: `${date.toLocaleDateString('pt-BR')}: ${formatCurrency(value)}` }
+      const day = addDays(today, index - 6)
+      const value = revenueByDay.get(day) ?? 0
+      return { label: index === 6 ? 'hoje' : weekdayShort[weekdayOf(day)]!, value, title: `${day.split('-').reverse().join('/')}: ${formatCurrency(value)}` }
     })
     const month: Bar[] = Array.from({ length: 4 }, (_, index) => {
       let value = 0
       for (let offset = 0; offset < 7; offset += 1) {
-        const date = new Date(today)
-        date.setDate(today.getDate() - (3 - index) * 7 - offset)
-        value += revenueByDay.get(dayKey(date)) ?? 0
+        value += revenueByDay.get(addDays(today, -(3 - index) * 7 - offset)) ?? 0
       }
       return { label: index === 3 ? 'esta' : `−${3 - index} sem`, value, title: `${index === 3 ? 'Últimos 7 dias' : `${3 - index} semana(s) atrás`}: ${formatCurrency(value)}` }
     })
 
     const occupancy = new Map<string, number>()
     appointments.filter((item) => item.status !== 'CANCELLED').forEach((item) => {
-      const date = new Date(item.scheduledAt)
-      const key = `${date.getDay()}-${date.getHours()}`
+      const key = `${weekdayOf(zonedDay(item.scheduledAt, timezone))}-${zonedHour(item.scheduledAt, timezone)}`
       occupancy.set(key, (occupancy.get(key) ?? 0) + 1)
     })
     const heatMax = Math.max(1, ...occupancy.values())
@@ -65,7 +60,7 @@ export function InsightsPanel({ appointments }: { appointments: Appointment[] })
       customers: new Set(appointments.map((item) => item.userId)).size,
       showSunday: [...occupancy.keys()].some((key) => key.startsWith('0-')),
     }
-  }, [appointments])
+  }, [appointments, timezone])
 
   const bars = range === 'week' ? data.week : data.month
   const total = bars.reduce((sum, bar) => sum + bar.value, 0)

@@ -1,6 +1,7 @@
 import { CalendarDays, CreditCard, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatCurrency } from '../lib/format'
+import { formatInZone } from '../lib/shop-time'
 import { errorMessage, repository } from '../lib/repository'
 import type { Barber, CustomerSubscription, MembershipPlan, NewMembershipPlan, RecurringBooking, Service } from '../types'
 import { buttonStyles, Button } from './ui/Button'
@@ -14,13 +15,14 @@ import { listRowStyles } from './ui/FormParts'
 
 interface MembershipPanelProps {
   mode: 'customer' | 'management'
+  timezone?: string
   services: Service[]
   barbers: Barber[]
 }
 
 const weekdays = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
 
-export function MembershipPanel({ mode, services, barbers }: MembershipPanelProps) {
+export function MembershipPanel({ mode, services, barbers, timezone }: MembershipPanelProps) {
   const [plans, setPlans] = useState<MembershipPlan[]>([])
   const [subscription, setSubscription] = useState<CustomerSubscription | null>(null)
   const [subscriptions, setSubscriptions] = useState<CustomerSubscription[]>([])
@@ -131,7 +133,7 @@ export function MembershipPanel({ mode, services, barbers }: MembershipPanelProp
           <h3 className="mt-6 mb-1 font-serif text-lg font-medium">Assinantes</h3>
           {subscriptions.length === 0 ? <p className="text-sm text-muted">Nenhum assinante ainda.</p> : subscriptions.map((item) => <div className={listRowStyles} key={item.id}><div><strong>{item.user?.name ?? 'Cliente'} · {item.plan.name}</strong><span>{item.visitsUsed}/{item.plan.includedVisits} visitas usadas · {item.status}</span></div></div>)}
           <h3 className="mt-6 mb-1 font-serif text-lg font-medium">Ocorrências pendentes de resolução</h3>
-          {pending.length === 0 ? <p className="text-sm text-muted">Nenhuma falha na geração dos horários fixos.</p> : pending.map(({ booking, occurrence }) => <div className={listRowStyles} key={occurrence.id}><div><strong>{booking.user?.name ?? 'Cliente'} · {new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(occurrence.scheduledAt))}</strong><span>{occurrence.reason}</span></div></div>)}
+          {pending.length === 0 ? <p className="text-sm text-muted">Nenhuma falha na geração dos horários fixos.</p> : pending.map(({ booking, occurrence }) => <div className={listRowStyles} key={occurrence.id}><div><strong>{booking.user?.name ?? 'Cliente'} · {formatInZone(occurrence.scheduledAt, { dateStyle: 'short', timeStyle: 'short' }, timezone)}</strong><span>{occurrence.reason}</span></div></div>)}
         </>
       )}
     </section>

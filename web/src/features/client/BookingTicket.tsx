@@ -24,7 +24,7 @@ export function calendarFile(appointment: Appointment, barbershopName = 'Barbear
 }
 
 /** Tíquete de confirmação: check desenhado, resumo destacável e o próximo selo do cartão fidelidade. */
-export function BookingTicket({ appointment, barbershopName, onDismiss }: { appointment: Appointment; barbershopName?: string; onDismiss: () => void }) {
+export function BookingTicket({ appointment, barbershopName, timezone, onDismiss }: { appointment: Appointment; barbershopName?: string; timezone?: string; onDismiss: () => void }) {
   const [card, setCard] = useState<LoyaltyCard | null>(null)
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export function BookingTicket({ appointment, barbershopName, onDismiss }: { appo
         <strong className="font-serif text-2xl font-medium">{appointment.service.name}</strong>
         <span className="text-sm text-muted">com {appointment.barber.name} · {appointment.service.duration} min</span>
         <span className="relative -mx-5 border-t-2 border-dashed border-line before:absolute before:-top-2.5 before:-left-2.5 before:size-5 before:rounded-full before:bg-surface after:absolute after:-top-2.5 after:-right-2.5 after:size-5 after:rounded-full after:bg-surface" aria-hidden="true" />
-        <span className="flex items-center justify-between gap-3 font-mono font-semibold"><span className="first-letter:uppercase">{formatDate(appointment.scheduledAt)}</span><span>{formatCurrency(appointment.service.price)}</span></span>
+        <span className="flex items-center justify-between gap-3 font-mono font-semibold"><span className="first-letter:uppercase">{formatDate(appointment.scheduledAt, timezone)}</span><span>{formatCurrency(appointment.service.price)}</span></span>
         {program && (
           <>
             <span className="-mx-5 border-t-2 border-dashed border-line" aria-hidden="true" />
