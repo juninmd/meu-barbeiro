@@ -1,7 +1,6 @@
 import { CalendarCheck, Clock3, Copy, MapPin, MessageCircle, PackageOpen, Scissors, Share2, Store, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { RatingSummary, Stars } from '../../components/ui/Stars'
@@ -73,7 +72,7 @@ export function PublicShop({ onBook, onSignIn }: Props) {
   return (
     <main className="min-h-screen bg-paper pb-28 text-ink" style={brandStyle(barbershop.primaryColor)}>
       <header className="relative overflow-hidden bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--amber)_75%,transparent),transparent_62%),linear-gradient(160deg,#0c0d14,#141728)] px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-12 text-chrome-ink sm:px-10">
-        <span className="barber-pole pointer-events-none absolute -top-6 -right-8 h-56 w-20 rotate-[25deg] rounded-full opacity-90 sm:right-[8%] sm:h-72 sm:w-24" aria-hidden="true" />
+        <span className="barber-pole pointer-events-none absolute top-[4.75rem] -right-3 h-28 w-11 rotate-[25deg] rounded-full opacity-90 sm:-top-6 sm:right-[8%] sm:h-72 sm:w-24" aria-hidden="true" />
         <div className="mx-auto flex max-w-3xl items-center justify-between">
           <span className="relative flex items-center gap-2 text-xs font-semibold"><Scissors className="size-4 text-brand-light" aria-hidden="true" /> Meu Barbeiro</span>
           <button type="button" onClick={onSignIn} className="relative min-h-11 rounded-full border border-white/25 bg-white/5 px-4 text-sm font-semibold backdrop-blur transition hover:border-brand">Entrar</button>
@@ -85,14 +84,15 @@ export function PublicShop({ onBook, onSignIn }: Props) {
           <h1 className="font-serif text-5xl leading-[.92] font-medium tracking-tight sm:text-7xl">{barbershop.name}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-chrome-ink/80">
             {rating.count > 0 && (
-              <span className="flex items-center gap-2"><Stars value={rating.average} className="text-brand-light" /><strong className="text-chrome-ink">{rating.average.toFixed(1)}</strong> ({rating.count} {rating.count === 1 ? 'avaliação' : 'avaliações'})</span>
+              <span className="flex items-center gap-2"><Stars value={rating.average} className="[--sn-color-gold:var(--amber-light)]" /><strong className="text-chrome-ink">{rating.average.toFixed(1)}</strong> ({rating.count} {rating.count === 1 ? 'avaliação' : 'avaliações'})</span>
             )}
-            <span className="flex items-center gap-1.5"><Clock3 className="size-4" aria-hidden="true" /><Badge tone={status.open ? 'success' : 'neutral'} className="tracking-normal normal-case">{status.open ? 'Aberto' : 'Fechado'}</Badge> {status.label}</span>
+            <span className="flex items-center gap-1.5"><span className={cn('mx-1 size-2 rounded-full', status.open ? 'bg-emerald-400' : 'bg-white/50')} aria-hidden="true" /><strong className="font-semibold text-chrome-ink">{status.label}</strong></span>
             {barbershop.address && <span className="flex items-center gap-1.5"><MapPin className="size-4" aria-hidden="true" />{barbershop.address}</span>}
           </div>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Button size="lg" onClick={onBook}><CalendarCheck aria-hidden="true" /> Agendar horário</Button>
-            <button type="button" onClick={share} className="inline-flex min-h-14 items-center gap-2 rounded-[14px] border border-white/25 bg-white/5 px-5 text-base font-semibold backdrop-blur transition hover:-translate-y-0.5 hover:border-brand"><Share2 className="size-[1.1rem]" aria-hidden="true" /> Compartilhar</button>
+            {/* O cabeçalho é escuro nos dois temas e o botão primário do design system também: aqui ele sumiria. */}
+            <button type="button" onClick={onBook} className="inline-flex min-h-14 items-center gap-2 rounded-full bg-chrome-ink px-6 text-base font-semibold text-chrome shadow-lg transition hover:-translate-y-0.5 hover:bg-white"><CalendarCheck className="size-[1.1rem]" aria-hidden="true" /> Agendar horário</button>
+            <button type="button" onClick={share} className="inline-flex min-h-14 items-center gap-2 rounded-full border border-white/25 bg-white/5 px-5 text-base font-semibold backdrop-blur transition hover:-translate-y-0.5 hover:border-brand"><Share2 className="size-[1.1rem]" aria-hidden="true" /> Compartilhar</button>
           </div>
         </div>
       </header>
@@ -104,7 +104,7 @@ export function PublicShop({ onBook, onSignIn }: Props) {
               {services.map((service) => (
                 <li key={service.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 rounded-2xl border border-line bg-surface p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-brand/60 hover:shadow-md sm:flex sm:justify-between">
                   <div className="min-w-0"><strong className="block">{service.name}</strong><span className="text-sm text-muted">{service.duration} min</span></div>
-                  <div className="contents sm:flex sm:items-center sm:gap-3"><strong className="font-mono text-lg font-semibold tabular-nums">{formatCurrency(service.price)}</strong><Button size="sm" variant="ghost" className="col-span-2 max-sm:w-full" onClick={onBook} aria-label={`Agendar ${service.name}`}>Agendar</Button></div>
+                  <div className="contents sm:flex sm:items-center sm:gap-3"><strong className="font-mono text-lg font-semibold tabular-nums">{formatCurrency(service.price)}</strong><Button size="sm" variant="dark" className="col-span-2 max-sm:w-full" onClick={onBook} aria-label={`Agendar ${service.name}`}>Agendar</Button></div>
                 </li>
               ))}
             </ul>
