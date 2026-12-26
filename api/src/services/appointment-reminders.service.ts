@@ -8,7 +8,6 @@ import {
   type StaffMembership,
   type StaffNotificationType,
 } from '../lib/staff-notifications.js'
-import { processRecurringBookings } from './recurring-bookings.service.js'
 
 type ReminderKind = '24h' | '2h'
 
@@ -392,12 +391,11 @@ export function startReminderScheduler(send: ReminderSend): () => void {
     if (running) return
     running = true
     try {
-      const recurring = await processRecurringBookings()
       const customer = await processAppointmentReminders(send)
       await enqueueDailyStaffSummaries()
       const staff = await processStaffNotifications(send)
-      if (customer.sent || customer.failed || staff.sent || staff.failed || recurring.created || recurring.pending) {
-        console.log(`Lembretes: ${customer.sent} clientes e ${staff.sent} equipe enviados; ${customer.failed + staff.failed} falharam; recorrências ${recurring.created} criadas e ${recurring.pending} pendentes`)
+      if (customer.sent || customer.failed || staff.sent || staff.failed) {
+        console.log(`Lembretes: ${customer.sent} clientes e ${staff.sent} equipe enviados; ${customer.failed + staff.failed} falharam`)
       }
     } catch (error) {
       console.error('Falha ao processar lembretes', error)

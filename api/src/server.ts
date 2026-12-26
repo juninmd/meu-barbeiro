@@ -3,6 +3,7 @@ import { app } from './app.js'
 import { bot } from './services/telegram.service.js'
 import { ensurePlatformAdmin } from './lib/bootstrap-admin.js'
 import { startReminderScheduler } from './services/appointment-reminders.service.js'
+import { startRecurringBookingsScheduler } from './services/recurring-scheduler.js'
 import { prisma } from './lib/prisma.js'
 import { logger } from './lib/logger.js'
 
@@ -17,6 +18,8 @@ const server = app.listen(PORT, async () => {
   } catch (error) {
     logger.error('platform.admin-failed', { error })
   }
+
+  startRecurringBookingsScheduler()
 
   if (process.env.TELEGRAM_BOT_TOKEN) {
     bot.launch()
