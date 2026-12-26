@@ -276,6 +276,16 @@ async function processPayment(paymentId: string, sellerId: string | number | und
     where: { id: appointment.id },
     data: { paymentStatus: status, mercadoPagoPaymentId: String(payment.id) },
   })
+  // A fixed slot with several services has one appointment per service and a single deposit, held by the first.
+  if (appointment.recurringBookingId && appointment.paymentExpiresAt) {
+    await prisma.appointment.updateMany({
+      where: {
+        recurringBookingId: appointment.recurringBookingId, paymentExpiresAt: appointment.paymentExpiresAt,
+        id: { not: appointment.id }, paymentAmountCents: 0,
+      },
+      data: { paymentStatus: status },
+    })
+  }
 }
 
 async function processSubscription(subscriptionId: string): Promise<void> {
