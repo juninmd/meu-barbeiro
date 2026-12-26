@@ -19,12 +19,12 @@ const at = (hour: number) => ({
   id: `a-${hour}`, userId: 'u1', status: 'CONFIRMED', scheduledAt: new Date(2026, 10, 10, hour).toISOString(), service: { price: 50 },
 }) as unknown as Appointment
 
-const headers = (appointments: Appointment[]) => {
+const headers = (appointments: Appointment[], timezone?: string) => {
   const container = document.createElement('div')
   document.body.append(container)
   const root = createRoot(container)
   roots.push(root)
-  act(() => root.render(<InsightsPanel appointments={appointments} />))
+  act(() => root.render(<InsightsPanel appointments={appointments} timezone={timezone} />))
   return [...container.querySelectorAll('#occupancy-title ~ * thead th, thead th')].map((th) => th.textContent?.trim()).filter((text) => text?.endsWith('h'))
 }
 
@@ -39,5 +39,12 @@ describe('InsightsPanel occupancy heatmap', () => {
     const hours = headers([at(7), at(22)])
     expect(hours[0]).toBe('7h')
     expect(hours.at(-1)).toBe('22h')
+  })
+
+  it('groups by the shop hour, not the device hour', () => {
+    // 02:00 UTC é 23h em São Paulo e 11h em Tóquio.
+    const night = { ...at(10), scheduledAt: '2026-11-11T02:00:00.000Z' }
+    expect(headers([night], 'America/Sao_Paulo').at(-1)).toBe('23h')
+    expect(headers([night], 'Asia/Tokyo').at(-1)).toBe('20h')
   })
 })

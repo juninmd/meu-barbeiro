@@ -1,4 +1,5 @@
 import type { BusinessHour } from '../types'
+import { formatInZone } from './shop-time'
 
 export const formatCurrency = (value: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)
@@ -7,14 +8,8 @@ export const formatCurrency = (value: number) =>
 export const capitalizeFirst = (value: string) =>
   value.charAt(0).toLocaleUpperCase('pt-BR') + value.slice(1)
 
-export const formatDate = (value: string) =>
-  new Intl.DateTimeFormat('pt-BR', {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value))
+export const formatDate = (value: string, timeZone?: string) =>
+  formatInZone(value, { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }, timeZone)
 
 export const paymentLabel = (paymentAmount: number, servicePrice: number) =>
   Math.round(paymentAmount * 100) === Math.round(servicePrice * 100)

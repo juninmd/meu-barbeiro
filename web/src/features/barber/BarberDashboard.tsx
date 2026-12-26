@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../../com
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { StatusBadge } from '../../components/StatusBadge'
 import { CustomerProfileCard } from '../../components/CustomerProfileCard'
+import { ShopZoneNote } from '../../components/ShopZoneNote'
 import { WalkInQueuePanel } from '../../components/WalkInQueuePanel'
 import { MembershipPanel } from '../../components/MembershipPanel'
 import { Badge } from '../../components/ui/Badge'
@@ -14,6 +15,7 @@ import { BookingLinkCard } from './BookingLinkCard'
 import { PackagesPanel } from './PackagesPanel'
 import { ReviewsPanel } from './ReviewsPanel'
 import { capitalizeFirst, formatCurrency } from '../../lib/format'
+import { formatInZone, zonedDay } from '../../lib/shop-time'
 import { errorMessage, repository } from '../../lib/repository'
 import type { Appointment, AppointmentStatus, Barber, Barbershop, NewService, Product, Service, User } from '../../types'
 import { AppointmentCalendar } from './AppointmentCalendar'
@@ -48,8 +50,6 @@ interface BarberDashboardProps {
   onRefresh: () => Promise<void>
 }
 
-const isToday = (value: string) => new Date(value).toDateString() === new Date().toDateString()
-
 export function BarberDashboard({ appointments, barbers, barbershop, currentUser, products, services, onRefresh }: BarberDashboardProps) {
   const { section } = useParams()
   const [serviceForm, setServiceForm] = useState<NewService>({ name: '', duration: 30, price: 0 })
@@ -66,6 +66,10 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
   const [profileCustomerId, setProfileCustomerId] = useState<string | null>(null)
   const [walkInOpen, setWalkInOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
+  const timezone = barbershop?.timezone
+  const todayKey = zonedDay(new Date(), timezone)
+  const isToday = (value: string) => zonedDay(value, timezone) === todayKey
+  const timeOf = (value: string) => formatInZone(value, { hour: '2-digit', minute: '2-digit' }, timezone)
   const active = appointments
     .filter((item) => item.status !== 'CANCELLED')
     .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))
@@ -194,7 +198,7 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
     <article className={cn('grid', compact ? 'grid-cols-1 gap-0.5 sm:grid-cols-[72px_minmax(0,1fr)] sm:gap-4' : 'min-h-36 grid-cols-[48px_1px_minmax(0,1fr)] gap-2.5 sm:grid-cols-[60px_1px_minmax(0,1fr)] sm:gap-4')} key={appointment.id}>
       <time className={cn('flex flex-col items-end', compact && 'max-sm:flex-row max-sm:items-baseline max-sm:gap-2')}>
         <strong className="font-mono text-lg font-semibold">{timeOf(appointment.scheduledAt)}</strong>
-        <small className="text-xs text-muted">{new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(appointment.scheduledAt))}</small>
+        <small className="text-xs text-muted">{formatInZone(appointment.scheduledAt, { day: '2-digit', month: 'short' }, timezone)}</small>
       </time>
       {!compact && <div className="relative h-full bg-line before:absolute before:top-1.5 before:-left-1 before:size-2.5 before:rounded-full before:bg-brand before:ring-4 before:ring-brand/20 before:animate-[live_2.4s_ease-in-out_infinite]" aria-hidden="true" />}
       <div className={cn('min-w-0 [&_p]:mb-1.5 [&_p]:flex [&_p]:flex-wrap [&_p]:items-center [&_p]:gap-1.5 [&_p]:text-xs [&_p]:text-muted', !compact && 'pb-7')}>
@@ -226,15 +230,16 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
       {section === 'hoje' && (
         <>
           <PageHeading
-            eyebrow={<><Scissors aria-hidden="true" /> {capitalizeFirst(new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(new Date()))}</>}
+            eyebrow={<><Scissors aria-hidden="true" /> {capitalizeFirst(formatInZone(new Date(), { weekday: 'long' }, timezone))}</>}
             title="A cadeira está pronta."
             aside={(
               <time className="grid shrink-0 justify-items-center rounded-2xl border border-line bg-surface px-3 py-2 text-ink shadow-sm">
-                <strong className="font-serif text-[2.4rem] leading-[.85] font-medium sm:text-[3.2rem]">{new Date().getDate()}</strong>
-                <span className="text-xs font-semibold text-pole-ink">{capitalizeFirst(new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(new Date()))}</span>
+                <strong className="font-serif text-[2.4rem] leading-[.85] font-medium sm:text-[3.2rem]">{Number(todayKey.slice(-2))}</strong>
+                <span className="text-xs font-semibold text-pole-ink">{capitalizeFirst(formatInZone(new Date(), { month: 'short' }, timezone))}</span>
               </time>
             )}
           />
+          <ShopZoneNote timezone={timezone} />
           {canManageBarbershop && <OnboardingChecklist />}
           <div className="grid items-start gap-5 lg:grid-cols-2">
           <section className="relative grid animate-fade-up gap-4 overflow-hidden rounded-card bg-ink p-5 text-paper shadow-card sm:p-6" aria-labelledby="next-client-title">
@@ -266,7 +271,7 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
               className="border-paper/20 bg-paper/5 text-paper/70 [&_.sn-empty__title]:text-paper [&_.sn-empty__desc]:text-paper/70 [&_.sn-empty__icon]:text-paper/70"
               icon={<CalendarCheck aria-hidden="true" />}
               title="Ninguém aguardando hoje"
-              description={nextAppointment ? `Próximo dia com agenda: ${new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(new Date(nextAppointment.scheduledAt))}.` : 'Novos agendamentos aparecerão aqui.'}
+              description={nextAppointment ? `Próximo dia com agenda: ${formatInZone(nextAppointment.scheduledAt, { day: '2-digit', month: '2-digit' }, timezone)}.` : 'Novos agendamentos aparecerão aqui.'}
             />}
           </section>
           <WalkInQueuePanel
@@ -377,7 +382,7 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
       )}
 
       {section === 'financeiro' && barbershop && (
-        <><PageHeading eyebrow="Resultados" title="Financeiro.">Feche o período e acompanhe o que entrou.</PageHeading><InsightsPanel appointments={appointments} /><div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"><div id="fechamento" className="scroll-mt-28"><DailyClosing barbershop={barbershop} /></div><CancellationReportPanel /></div></>
+        <><PageHeading eyebrow="Resultados" title="Financeiro.">Feche o período e acompanhe o que entrou.</PageHeading><InsightsPanel appointments={appointments} timezone={timezone} /><div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"><div id="fechamento" className="scroll-mt-28"><DailyClosing barbershop={barbershop} /></div><CancellationReportPanel /></div></>
       )}
 
       {section === 'equipe' && barbershop && (
@@ -427,7 +432,7 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
             </InsetForm>
           )}
           </section>
-          {canManageBarbershop && <MembershipPanel mode="management" services={services} barbers={barbers} />}
+          {canManageBarbershop && <MembershipPanel mode="management" services={services} barbers={barbers} timezone={timezone} />}
           {barbershop && canManageBarbershop && <BookingLinkCard barbershop={barbershop} />}
           {canManageBarbershop && <PackagesPanel services={services} />}
           <NotificationSettings />
@@ -511,8 +516,6 @@ function Metric({ icon, label, value, note, alert = false }: MetricProps) {
     </article>
   )
 }
-
-const timeOf = (value: string) => new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(value))
 
 function reminderStatus(appointment: Appointment) {
   const delivered = appointment.reminders?.filter((reminder) => reminder.deliveredOk) ?? []
