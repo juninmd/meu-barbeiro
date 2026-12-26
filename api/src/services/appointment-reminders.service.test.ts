@@ -35,6 +35,9 @@ function fakeDatabase(appointments: ReturnType<typeof appointment>[]) {
     channel: string
     deliveredOk: boolean
     error: string | null
+    availableAt: Date
+    sentAt: Date
+    processedAt: Date | null
   }> = []
   const statuses = new Map<string, string>(appointments.map((item) => [item.id, item.status]))
   const customerConfirmations = new Set<string>()
@@ -61,12 +64,12 @@ function fakeDatabase(appointments: ReturnType<typeof appointment>[]) {
       },
     },
     appointmentReminder: {
-      create: async ({ data }: { data: { appointmentId: string; kind: string; channel: string } }) => {
+      create: async ({ data }: { data: { appointmentId: string; kind: string; channel: string; availableAt: Date; sentAt: Date } }) => {
         if (reminders.some((item) => item.appointmentId === data.appointmentId
           && item.kind === data.kind && item.channel === data.channel)) {
           throw Object.assign(new Error('Unique constraint failed'), { code: 'P2002' })
         }
-        const reminder = { id: crypto.randomUUID(), ...data, deliveredOk: false, error: null }
+        const reminder = { id: crypto.randomUUID(), processedAt: null, ...data, deliveredOk: false, error: null }
         reminders.push(reminder)
         return reminder
       },
@@ -78,6 +81,12 @@ function fakeDatabase(appointments: ReturnType<typeof appointment>[]) {
         assert(reminder)
         Object.assign(reminder, data)
         return reminder
+      },
+      updateMany: async ({ where, data }: { where: { id: string; availableAt: Date }; data: { availableAt: Date } }) => {
+        const reminder = reminders.find((item) => item.id === where.id && !item.deliveredOk && item.availableAt.getTime() === where.availableAt.getTime())
+        if (!reminder) return { count: 0 }
+        Object.assign(reminder, data)
+        return { count: 1 }
       },
     },
   } as unknown as ReminderDatabase
@@ -125,6 +134,58 @@ describe('appointment reminders', () => {
     assert.equal(reminders.find((item) => item.appointmentId === first.id)?.deliveredOk, false)
     assert.equal(reminders.find((item) => item.appointmentId === first.id)?.error, 'Telegram indisponível')
     assert.equal(reminders.find((item) => item.appointmentId === second.id)?.deliveredOk, true)
+  })
+
+  const at = (minutes: number) => new Date(now.getTime() + minutes * 60_000)
+
+  it('sends a reminder that failed once Telegram is back, and only once', async () => {
+    const { database } = fakeDatabase([appointment()])
+    const attempts: number[] = []
+    let online = false
+    for (const minutes of [0, 1, 5, 10, 15, 20]) {
+      if (minutes === 10) online = true
+      await processAppointmentReminders(async () => {
+        attempts.push(minutes)
+        if (!online) throw new Error('Telegram indisponível')
+      }, { database, now: at(minutes) })
+    }
+    assert.deepEqual(attempts, [0, 5, 10])
+  })
+
+  it('waits longer after each failure', async () => {
+    const { database } = fakeDatabase([appointment()])
+    const attempts: number[] = []
+    for (let minutes = 0; minutes <= 180; minutes += 5) {
+      await processAppointmentReminders(async () => { attempts.push(minutes); throw new Error('offline') }, { database, now: at(minutes) })
+    }
+    assert.deepEqual(attempts, [0, 5, 10, 20, 40, 80, 160])
+  })
+
+  it('does not insist when the customer blocked the bot', async () => {
+    const { database, reminders } = fakeDatabase([appointment()])
+    let attempts = 0
+    const blocked = Object.assign(new Error('403: Forbidden: bot was blocked by the user'), { response: { error_code: 403 } })
+    for (const minutes of [0, 5, 10, 60]) {
+      await processAppointmentReminders(async () => { attempts += 1; throw blocked }, { database, now: at(minutes) })
+    }
+    assert.equal(attempts, 1)
+    assert.match(reminders[0]!.error!, /blocked/)
+  })
+
+  it('two API instances retry the same reminder once', async () => {
+    const { database } = fakeDatabase([appointment()])
+    await processAppointmentReminders(async () => { throw new Error('offline') }, { database, now })
+    let sends = 0
+    const send = async () => { sends += 1 }
+    await Promise.all([1, 2].map(() => processAppointmentReminders(send, { database, now: at(5) })))
+    assert.equal(sends, 1)
+  })
+
+  it('says "hoje" for an appointment on the same day', async () => {
+    const { database } = fakeDatabase([appointment({ scheduledAt: new Date('2026-08-09T20:00:00.000Z') })])
+    let message = ''
+    await processAppointmentReminders(async (_id, text) => { message = text }, { database, now })
+    assert.match(message, /é hoje\./)
   })
 
   it('ignores invalid status, missing Telegram and disabled barbershop', async () => {
