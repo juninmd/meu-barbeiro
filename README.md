@@ -21,12 +21,22 @@ O cliente marca pelo link da barbearia, paga o sinal e recebe o lembrete. O barb
 
 </div>
 
+## Demo animada
+
+<div align="center">
+  <img src=".github/assets/screenshots/meu-barbeiro-demo.gif" alt="Demonstração animada do Meu Barbeiro: login, painel do barbeiro, agenda, alerta sonoro de chegada do cliente nos temas claro e escuro e visão do cliente" width="860" />
+</div>
+
 ## Tour
 
 <table>
 <tr>
 <td width="50%" align="center"><img src=".github/assets/screenshots/pagina-publica-celular.png" alt="Página pública da barbearia no celular, com nota, horário de hoje e botão Agendar horário" width="280" /><br/><b>Página pública</b>: o link <code>/b/{slug}</code> mostra serviços, equipe, avaliações e se está aberto agora.</td>
 <td width="50%" align="center"><img src=".github/assets/screenshots/cliente-agendar.png" alt="Agendamento no celular, passo 1 de 2, com a lista de serviços e preços" width="280" /><br/><b>Agendar</b>: dois passos, o serviço e depois o dia, o barbeiro e o horário na mesma tela.</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src=".github/assets/screenshots/chegada-cliente.png" alt="Banner de alerta sonoro no painel do barbeiro avisando que o cliente chegou no salão e no celular" /><br/><b>Alerta de chegada (desktop)</b>: aviso sonoro no salão via Web Audio API + envio imediato ao celular do barbeiro.</td>
+<td width="50%" align="center"><img src=".github/assets/screenshots/chegada-cliente-celular.png" alt="Banner de chegada do cliente no celular em 390px sem rolagem horizontal" width="280" /><br/><b>Alerta de chegada (celular)</b>: responsivo em 390 px, com botão de teste/mudo e controle rápido.</td>
 </tr>
 <tr>
 <td><img src=".github/assets/screenshots/barbeiro-agenda.png" alt="Calendário mensal da agenda com os horários de cada dia e os dias fora do expediente" /><br/><b>Agenda</b>: o mês inteiro, com escala semanal e ausências.</td>
@@ -38,16 +48,18 @@ O cliente marca pelo link da barbearia, paga o sinal e recebe o lembrete. O barb
 </tr>
 </table>
 
-Capturas do app no modo de demonstração, com dados fictícios.
+Capturas e GIF do app no modo de demonstração, com dados fictícios.
 
 ## Recursos
 
 **Para o cliente**
 - Agenda pelo link ou QR Code da barbearia, só com nome e WhatsApp, sem criar senha.
 - Sinal online pelo Mercado Pago, fila de chegada, horário fixo e avaliação do atendimento.
+- Botão **Já cheguei** no agendamento para avisar o barbeiro no salão e no celular.
 
 **Para a barbearia**
 - Agenda por profissional, encaixe, escala e ausências.
+- **Notificação de chegada em tempo real**: aviso sonoro no salão (Web Audio API, funciona offline) + mensagem imediata no Telegram do barbeiro.
 - Pacotes de sessões, clube de assinatura, cartão fidelidade e venda de produtos.
 - Fechamento de caixa por período e por barbeiro.
 - Equipe por convite, com papéis de dono, administrador e barbeiro.
@@ -56,6 +68,11 @@ Capturas do app no modo de demonstração, com dados fictícios.
 **Para quem opera a plataforma**
 - Várias barbearias no mesmo sistema, com [planos e 14 dias de teste](docs/saas-readiness.md).
 - Liberação de novos estabelecimentos, cobrança por plano e comissão de 1% no sinal online.
+
+**Experiência e performance**
+- **PWA instalável** com ícone próprio, atalhos rápidos (`Hoje`, `Agenda`, `Agendar`) e cache `CacheFirst` para fontes.
+- **Micro-animações CSS** respeitando `prefers-reduced-motion`, temas claro e escuro, responsivo a partir de 390 px.
+- **Code splitting** com chunks de vendor separados (chunk inicial `index.js` em ~38 kB / ~12 kB gzip).
 
 ## Rodar
 
