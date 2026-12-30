@@ -1,8 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#171713"/>
-  <g fill="none" stroke="#d99b32" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
-    <circle cx="8" cy="23" r="4"/>
-    <circle cx="17" cy="23" r="4"/>
-    <path d="m11 20 14-14M14 20 25 27M14 17l-4-4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <clipPath id="pole-clip">
+      <rect x="10" y="12" width="8" height="40" rx="4"/>
+    </clipPath>
+    <clipPath id="bg-clip">
+      <rect width="64" height="64" rx="14"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#bg-clip)">
+    <rect width="64" height="64" fill="#0c0d14"/>
+    <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1.5"/>
+    <!-- Barber pole accent -->
+    <g clip-path="url(#pole-clip)">
+      <rect x="10" y="12" width="8" height="40" fill="#eef0f8"/>
+      <path d="M6 18 22 6M6 30 22 18M6 42 22 30M6 54 22 42M6 66 22 54" stroke="#f0442f" stroke-width="4"/>
+      <path d="M6 24 22 12M6 36 22 24M6 48 22 36M6 60 22 48" stroke="#2f44ff" stroke-width="4"/>
+    </g>
+    <!-- Symmetrical open scissors -->
+    <g fill="none" stroke="#eef0f8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">
+      <circle cx="29" cy="44" r="5.5"/>
+      <circle cx="45" cy="44" r="5.5"/>
+      <path d="M32.8 39.8 49.5 14.5"/>
+      <path d="M41.2 39.8 24.5 14.5"/>
+    </g>
+    <circle cx="37" cy="33.4" r="2.6" fill="#2f44ff" stroke="#0c0d14" stroke-width="1"/>
   </g>
 </svg>

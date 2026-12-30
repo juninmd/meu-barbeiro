@@ -107,7 +107,10 @@ export function Shell({ user, barbershop, children, onLogout }: ShellProps) {
 
   // Atalhos da paleta levam a âncoras (#fechamento, #servicos…): rola até elas quando a tela renderizar.
   useEffect(() => {
-    if (!location.hash) return
+    if (!location.hash) {
+      window.scrollTo(0, 0)
+      return
+    }
     const timer = window.setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
     return () => window.clearTimeout(timer)
   }, [location.hash, location.pathname])
