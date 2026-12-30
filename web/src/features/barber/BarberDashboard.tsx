@@ -1,5 +1,5 @@
-import { CalendarCheck, Check, Clock3, Plus, Scissors, Trash2, TrendingUp, UserRound, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { BellRing, CalendarCheck, Check, Clock3, Plus, Scissors, Trash2, TrendingUp, UserRound, Volume2, VolumeX, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ProgressRing, SwipeAction } from '../../components/ui/SwipeAction'
@@ -10,13 +10,21 @@ import { CustomerProfileCard } from '../../components/CustomerProfileCard'
 import { ShopZoneNote } from '../../components/ShopZoneNote'
 import { WalkInQueuePanel } from '../../components/WalkInQueuePanel'
 import { MembershipPanel } from '../../components/MembershipPanel'
+import { ArrivalAlertBanner } from '../../components/ArrivalAlertBanner'
 import { Badge } from '../../components/ui/Badge'
 import { BookingLinkCard } from './BookingLinkCard'
 import { PackagesPanel } from './PackagesPanel'
 import { ReviewsPanel } from './ReviewsPanel'
 import { capitalizeFirst, formatCurrency } from '../../lib/format'
 import { formatInZone, zonedDay } from '../../lib/shop-time'
-import { errorMessage, repository } from '../../lib/repository'
+import { errorMessage, mockEnabled, repository } from '../../lib/repository'
+import {
+  isArrivalSoundEnabled,
+  playArrivalChime,
+  sendBrowserArrivalNotification,
+  setArrivalSoundEnabled,
+  testArrivalChime,
+} from '../../lib/arrival-alert'
 import type { Appointment, AppointmentStatus, Barber, Barbershop, NewService, Product, Service, User } from '../../types'
 import { AppointmentCalendar } from './AppointmentCalendar'
 import { BarberAvailability } from './BarberAvailability'
@@ -66,6 +74,9 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
   const [profileCustomerId, setProfileCustomerId] = useState<string | null>(null)
   const [walkInOpen, setWalkInOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
+  const [soundEnabled, setSoundEnabled] = useState(() => isArrivalSoundEnabled())
+  const [dismissedArrivals, setDismissedArrivals] = useState<string[]>([])
+  const seenArrivalsRef = useRef<Set<string> | null>(null)
   const timezone = barbershop?.timezone
   const todayKey = zonedDay(new Date(), timezone)
   const isToday = (value: string) => zonedDay(value, timezone) === todayKey
@@ -77,6 +88,8 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
   const upcoming = active.filter((item) => !isToday(item.scheduledAt) && new Date(item.scheduledAt) > new Date())
   const previous = active.filter((item) => !isToday(item.scheduledAt) && new Date(item.scheduledAt) <= new Date())
   const pending = active.filter((item) => item.status === 'PENDING')
+  const arrivedActive = active.filter((item) => Boolean(item.arrivedAt) && (item.status === 'PENDING' || item.status === 'CONFIRMED'))
+  const visibleArrivals = arrivedActive.filter((item) => !dismissedArrivals.includes(item.id))
   const revenue = appointments
     .filter((item) => isToday(item.scheduledAt) && item.status === 'DONE')
     .reduce((sum, item) => sum + item.service.price, 0)
@@ -87,12 +100,62 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
   const expectedToday = today.reduce((sum, item) => sum + item.service.price, 0)
   const doneToday = today.filter((item) => item.status === 'DONE').length
 
+  // Toca o aviso sonoro no salão sempre que um novo cliente marcar chegada.
+  useEffect(() => {
+    const currentIds = new Set(arrivedActive.map((item) => item.id))
+    if (seenArrivalsRef.current === null) {
+      seenArrivalsRef.current = currentIds
+      return
+    }
+    const newlyArrived = arrivedActive.filter((item) => !seenArrivalsRef.current!.has(item.id))
+    seenArrivalsRef.current = currentIds
+    if (newlyArrived.length === 0) return
+    playArrivalChime()
+    for (const arrival of newlyArrived) {
+      toast.info(`Cliente chegou: ${arrival.user.name} (${arrival.service.name})`)
+      sendBrowserArrivalNotification(arrival.user.name, arrival.service.name)
+    }
+  }, [arrivedActive])
+
+  // Em produção (API), consulta chegadas a cada 20s enquanto a aba estiver visível.
+  useEffect(() => {
+    if (mockEnabled) return
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void onRefresh()
+    }, 20_000)
+    return () => window.clearInterval(timer)
+  }, [onRefresh])
+
   // Atalho "Novo encaixe" da paleta de comandos chega como ?acao=encaixe.
   useEffect(() => {
     if (searchParams.get('acao') !== 'encaixe') return
     setSearchParams({}, { replace: true })
     setWalkInOpen(true)
   }, [searchParams, setSearchParams])
+
+  const toggleArrivalSound = () => {
+    const next = !soundEnabled
+    setSoundEnabled(next)
+    setArrivalSoundEnabled(next)
+    if (next) testArrivalChime()
+  }
+
+  const markClientArrived = async (appointment: Appointment) => {
+    setBusy(true)
+    setMessage(null)
+    try {
+      await repository.markArrived(appointment.id)
+      setDismissedArrivals((current) => current.filter((id) => id !== appointment.id))
+      playArrivalChime()
+      toast.info(`Cliente chegou: ${appointment.user.name} · aviso enviado ao celular do barbeiro`)
+      setMessage(`${appointment.user.name} está no salão. Aviso sonoro acionado e mensagem enviada ao celular do barbeiro.`)
+      await onRefresh()
+    } catch (error) {
+      setMessage(errorMessage(error, 'Não foi possível registrar a chegada'))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const changeStatus = async (id: string, status: AppointmentStatus, success?: string) => {
     setBusy(true)
@@ -202,7 +265,7 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
       </time>
       {!compact && <div className="relative h-full bg-line before:absolute before:top-1.5 before:-left-1 before:size-2.5 before:rounded-full before:bg-brand before:ring-4 before:ring-brand/20 before:animate-[live_2.4s_ease-in-out_infinite]" aria-hidden="true" />}
       <div className={cn('min-w-0 [&_p]:mb-1.5 [&_p]:flex [&_p]:flex-wrap [&_p]:items-center [&_p]:gap-1.5 [&_p]:text-xs [&_p]:text-muted', !compact && 'pb-7')}>
-        <div className="flex items-center justify-between gap-2"><StatusBadge status={appointment.status} /><span className="font-mono text-xs text-muted">{formatCurrency(appointment.service.price)}</span></div>
+        <div className="flex items-center justify-between gap-2"><div className="flex flex-wrap items-center gap-1.5"><StatusBadge status={appointment.status} />{appointment.arrivedAt && (appointment.status === 'PENDING' || appointment.status === 'CONFIRMED') && <Badge tone="info" dot>Na recepção</Badge>}</div><span className="font-mono text-xs text-muted">{formatCurrency(appointment.service.price)}</span></div>
         <h3 className={cn('font-serif text-xl font-medium', compact ? 'mt-2 mb-1' : 'mt-3 mb-1.5')}>{appointment.user.name}</h3>
         <p><Scissors aria-hidden="true" /> {appointment.service.name} · {appointment.service.duration} min</p>
         {!compact && <p className="reminder-note">{reminderStatus(appointment)}</p>}
@@ -210,6 +273,11 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
         {appointment.depositRetained && <p className="mt-1.5 text-sm font-bold text-muted">Sinal pago retido</p>}
         <div className={cn('flex flex-wrap gap-2.5', compact ? 'mt-2' : 'mt-3')}>
           {!compact && <button className={buttonStyles({ variant: 'ghost', size: 'sm' })} type="button" onClick={() => setProfileCustomerId((current) => current === appointment.userId ? null : appointment.userId)}>{profileCustomerId === appointment.userId ? 'Fechar ficha' : 'Abrir ficha'}</button>}
+          {(appointment.status === 'PENDING' || appointment.status === 'CONFIRMED') && !appointment.arrivedAt && (
+            <button className={buttonStyles({ variant: 'ghost', size: 'sm' })} disabled={busy} type="button" onClick={() => void markClientArrived(appointment)}>
+              <BellRing aria-hidden="true" /> Cliente chegou
+            </button>
+          )}
           {appointment.status === 'PENDING' && <button className={buttonStyles({ variant: 'primary', size: 'sm' })} disabled={busy} onClick={() => changeStatus(appointment.id, 'CONFIRMED')}><Check aria-hidden="true" /> Confirmar</button>}
           {appointment.status === 'CONFIRMED' && <button className={buttonStyles({ variant: 'primary', size: 'sm' })} disabled={busy} onClick={() => changeStatus(appointment.id, 'DONE')}><Check aria-hidden="true" /> Concluir</button>}
           {!compact && appointment.status === 'CONFIRMED' && new Date(appointment.scheduledAt).getTime() < Date.now() && <button className={buttonStyles({ variant: 'danger', size: 'sm' })} disabled={busy} onClick={() => setNoShowTarget(appointment)}><X aria-hidden="true" /> Faltou</button>}
@@ -233,11 +301,29 @@ export function BarberDashboard({ appointments, barbers, barbershop, currentUser
             eyebrow={<><Scissors aria-hidden="true" /> {capitalizeFirst(formatInZone(new Date(), { weekday: 'long' }, timezone))}</>}
             title="A cadeira está pronta."
             aside={(
-              <time className="grid shrink-0 justify-items-center rounded-2xl border border-line bg-surface px-3 py-2 text-ink shadow-sm">
-                <strong className="font-serif text-[2.4rem] leading-[.85] font-medium sm:text-[3.2rem]">{Number(todayKey.slice(-2))}</strong>
-                <span className="text-xs font-semibold text-pole-ink">{capitalizeFirst(formatInZone(new Date(), { month: 'short' }, timezone))}</span>
-              </time>
+              <div className="flex items-center gap-2.5">
+                <IconButton
+                  aria-label={soundEnabled ? 'Silenciar alerta sonoro de chegada' : 'Ativar alerta sonoro de chegada'}
+                  title={soundEnabled ? 'Silenciar alerta sonoro de chegada' : 'Ativar alerta sonoro de chegada'}
+                  aria-pressed={soundEnabled}
+                  onClick={toggleArrivalSound}
+                >
+                  {soundEnabled ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+                </IconButton>
+                <time className="grid shrink-0 justify-items-center rounded-2xl border border-line bg-surface px-3 py-2 text-ink shadow-sm">
+                  <strong className="font-serif text-[2.4rem] leading-[.85] font-medium sm:text-[3.2rem]">{Number(todayKey.slice(-2))}</strong>
+                  <span className="text-xs font-semibold text-pole-ink">{capitalizeFirst(formatInZone(new Date(), { month: 'short' }, timezone))}</span>
+                </time>
+              </div>
             )}
+          />
+          <ArrivalAlertBanner
+            arrivals={visibleArrivals}
+            soundEnabled={soundEnabled}
+            timezone={timezone}
+            onToggleSound={toggleArrivalSound}
+            onReplay={() => { testArrivalChime(); toast.info('Aviso sonoro reproduzido no salão.') }}
+            onDismiss={(id) => setDismissedArrivals((current) => [...current, id])}
           />
           <ShopZoneNote timezone={timezone} />
           {canManageBarbershop && <OnboardingChecklist />}

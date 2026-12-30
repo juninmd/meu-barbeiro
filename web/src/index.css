@@ -309,3 +309,30 @@ label:has(> input[type="checkbox"]) { display: flex !important; align-items: cen
 @keyframes grow { from { transform: scaleY(0); } }
 /* Só opacidade: transform criaria bloco de contenção para a barra de ação fixa dentro dos cartões. */
 @keyframes fade-in { from { opacity: 0; } }
+@keyframes arrival-in {
+  from { opacity: 0; transform: translateY(-10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0deg); }
+  12% { transform: rotate(14deg); }
+  24% { transform: rotate(-12deg); }
+  36% { transform: rotate(8deg); }
+  48% { transform: rotate(-6deg); }
+  60% { transform: rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrival-banner {
+    animation: arrival-in .35s var(--ease-out-quint) both;
+  }
+  .arrival-bell {
+    animation: bell-ring 1.6s var(--ease-out-quint) 2;
+    transform-origin: 50% 10%;
+  }
+  button:not(:disabled):active,
+  a.sn-button:active {
+    transform: scale(.98);
+    transition: transform .12s var(--ease-out-quint);
+  }
+}

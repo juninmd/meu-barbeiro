@@ -3,6 +3,7 @@ export const staffNotificationTypes = [
   'CANCELLATION',
   'RESCHEDULE',
   'NO_SHOW',
+  'CLIENT_ARRIVED',
   'DAILY_SUMMARY',
 ] as const
 

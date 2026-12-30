@@ -1,6 +1,13 @@
-import { BellRing, Save } from 'lucide-react'
+import { BellRing, Save, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { errorMessage, repository } from '../../lib/repository'
+import {
+  browserNotificationPermission,
+  isArrivalSoundEnabled,
+  requestBrowserNotificationPermission,
+  setArrivalSoundEnabled,
+  testArrivalChime,
+} from '../../lib/arrival-alert'
 import type { NotificationPreferences, StaffNotificationType } from '../../types'
 import { Button } from '../../components/ui/Button'
 import { Field, Input } from '../../components/ui/Field'
@@ -11,6 +18,7 @@ import { cn } from '../../lib/cn'
 
 const notificationOptions: Array<{ type: StaffNotificationType; label: string }> = [
   { type: 'NEW_APPOINTMENT', label: 'Novos agendamentos' },
+  { type: 'CLIENT_ARRIVED', label: 'Cliente chegou (salão e celular)' },
   { type: 'CANCELLATION', label: 'Cancelamentos' },
   { type: 'RESCHEDULE', label: 'Remarcações' },
   { type: 'NO_SHOW', label: 'Faltas registradas' },
@@ -21,6 +29,8 @@ export function NotificationSettings() {
   const [preferences, setPreferences] = useState<NotificationPreferences | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  const [soundEnabled, setSoundEnabled] = useState(() => isArrivalSoundEnabled())
+  const [permission, setPermission] = useState(() => browserNotificationPermission())
 
   useEffect(() => {
     let active = true
@@ -40,6 +50,17 @@ export function NotificationSettings() {
         : preferences.notificationTypes.filter((current) => current !== type),
     })
     setMessage(null)
+  }
+
+  const toggleSound = (checked: boolean) => {
+    setSoundEnabled(checked)
+    setArrivalSoundEnabled(checked)
+  }
+
+  const enableBrowserNotifications = async () => {
+    const next = await requestBrowserNotificationPermission()
+    setPermission(next)
+    if (next === 'granted') setMessage('Alertas do navegador ativados para quando a aba estiver em segundo plano.')
   }
 
   const save = async (event: React.FormEvent) => {
@@ -72,6 +93,24 @@ export function NotificationSettings() {
         {notificationOptions.map((option) => (
           <Toggle key={option.type} checked={preferences.notificationTypes.includes(option.type)} onChange={(checked) => toggle(option.type, checked)}>{option.label}</Toggle>
         ))}
+      </Group>
+      <Group legend="Alerta sonoro no salão">
+        <Toggle checked={soundEnabled} onChange={toggleSound}>
+          <span className="inline-flex items-center gap-1.5">
+            {soundEnabled ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
+            Tocar aviso quando um cliente chegar
+          </span>
+        </Toggle>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Button type="button" variant="ghost" size="sm" onClick={() => { testArrivalChime(); setMessage('Som de chegada testado neste aparelho.') }}>
+            <Volume2 aria-hidden="true" /> Testar som
+          </Button>
+          {permission !== 'granted' && permission !== 'unsupported' && (
+            <Button type="button" variant="ghost" size="sm" onClick={() => void enableBrowserNotifications()}>
+              <BellRing aria-hidden="true" /> Ativar alerta em segundo plano
+            </Button>
+          )}
+        </div>
       </Group>
       <Field label="Horário do resumo diário"><Input type="time" required value={preferences.dailySummaryTime} onChange={(event) => setPreferences({ ...preferences, dailySummaryTime: event.target.value })} /></Field>
       <Hint>O horário segue o fuso configurado para a barbearia.</Hint>

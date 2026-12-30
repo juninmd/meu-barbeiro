@@ -198,7 +198,7 @@ const seedState = (): MockState => ({
   loyaltyProgram: { id: 'loyalty-demo', enabled: true, requiredVisits: 10, rewardDescription: 'Um corte por nossa conta' },
   loyaltyStamps: [],
   notificationPreferences: {
-    notificationTypes: ['NEW_APPOINTMENT', 'CANCELLATION', 'RESCHEDULE', 'NO_SHOW', 'DAILY_SUMMARY'],
+    notificationTypes: ['NEW_APPOINTMENT', 'CANCELLATION', 'RESCHEDULE', 'NO_SHOW', 'CLIENT_ARRIVED', 'DAILY_SUMMARY'],
     dailySummaryTime: '07:00',
     telegramLinked: Boolean(barbers[0].telegramId),
   },
@@ -1747,6 +1747,22 @@ export const repository = {
     const appointment = state.appointments.find((item) => item.id === id)
     if (!appointment) throw new Error('Agendamento não encontrado')
     return mockCancellationQuote(appointment, state.barbershop, sessionStorage.getItem(mockSessionKey) === 'CUSTOMER')
+  },
+
+  async markArrived(id: string): Promise<Appointment> {
+    if (!mockEnabled) return (await api.post<Appointment>(`/appointments/${id}/arrive`)).data
+
+    const state = readState()
+    const appointment = state.appointments.find((item) => item.id === id)
+    if (!appointment) throw new Error('Agendamento não encontrado')
+    if (!['PENDING', 'CONFIRMED'].includes(appointment.status)) {
+      throw new Error('Este agendamento não aceita registro de chegada')
+    }
+    if (!appointment.arrivedAt) {
+      appointment.arrivedAt = new Date().toISOString()
+      writeState(state)
+    }
+    return structuredClone(appointment)
   },
 
   async updateAppointment(id: string, status: AppointmentStatus, reason?: string): Promise<Appointment> {
