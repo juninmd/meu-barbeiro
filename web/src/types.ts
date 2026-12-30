@@ -100,6 +100,7 @@ export interface Appointment {
   commission: number
   depositRetained?: boolean
   clientConfirmed?: boolean
+  arrivedAt?: string | null
   reminders?: AppointmentReminder[]
   cancellation?: AppointmentCancellation | null
   user: User
@@ -192,7 +193,7 @@ export interface CancellationQuote {
   feeCents: number
 }
 
-export type StaffNotificationType = 'NEW_APPOINTMENT' | 'CANCELLATION' | 'RESCHEDULE' | 'NO_SHOW' | 'DAILY_SUMMARY'
+export type StaffNotificationType = 'NEW_APPOINTMENT' | 'CANCELLATION' | 'RESCHEDULE' | 'NO_SHOW' | 'CLIENT_ARRIVED' | 'DAILY_SUMMARY'
 
 export interface NotificationPreferences {
   notificationTypes: StaffNotificationType[]

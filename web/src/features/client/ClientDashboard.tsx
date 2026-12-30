@@ -326,6 +326,30 @@ export function ClientDashboard({ appointments, barbers, barbershop, currentUser
         <p><span aria-hidden="true">$</span> {paymentLabel(appointment.paymentAmount, appointment.service.price)} {formatCurrency(appointment.paymentAmount)} · {appointment.paymentStatus === 'APPROVED' ? 'pago' : appointment.paymentStatus === 'REFUNDED' ? 'estornado' : 'não aprovado'}</p>
       )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {(appointment.status === 'PENDING' || appointment.status === 'CONFIRMED') && (
+          appointment.arrivedAt ? (
+            <Badge tone="info" dot>Chegada avisada</Badge>
+          ) : (
+            <TextButton
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true)
+                setMessage(null)
+                try {
+                  await repository.markArrived(appointment.id)
+                  setMessage('Avisamos o barbeiro no salão e no celular. Pode aguardar tranquilo!')
+                  await onRefresh()
+                } catch (error) {
+                  setMessage(errorMessage(error, 'Não foi possível avisar sua chegada'))
+                } finally {
+                  setBusy(false)
+                }
+              }}
+            >
+              <BellRing aria-hidden="true" /> Já cheguei
+            </TextButton>
+          )
+        )}
         <TextButton disabled={busy} onClick={() => startReschedule(appointment)}>
           <CalendarDays aria-hidden="true" /> Remarcar
         </TextButton>

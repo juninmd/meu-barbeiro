@@ -14,6 +14,7 @@ const allTypes: StaffNotificationType[] = [
   'CANCELLATION',
   'RESCHEDULE',
   'NO_SHOW',
+  'CLIENT_ARRIVED',
   'DAILY_SUMMARY',
 ]
 
@@ -25,7 +26,7 @@ const memberships: StaffMembership[] = [
 ]
 
 describe('staff notification rules', () => {
-  for (const type of ['NEW_APPOINTMENT', 'RESCHEDULE', 'NO_SHOW'] as const) {
+  for (const type of ['NEW_APPOINTMENT', 'RESCHEDULE', 'NO_SHOW', 'CLIENT_ARRIVED'] as const) {
     it(`${type} selects only the responsible barber`, () => {
       const recipients = selectStaffRecipients({ type, barberIds: ['barber-1'], actorId: 'customer-1' }, memberships)
       assert.deepEqual(recipients.map((item) => item.userId), ['barber-1'])

@@ -12,7 +12,7 @@ const now = new Date('2026-08-10T10:00:00.000Z')
 function fakeDatabase() {
   const reminders: Array<Record<string, unknown> & { id: string }> = []
   const members = [
-    { userId: 'barber-1', role: 'BARBER', notificationTypes: ['NEW_APPOINTMENT', 'CANCELLATION', 'RESCHEDULE', 'NO_SHOW', 'DAILY_SUMMARY'], dailySummaryTime: '07:00', user: { id: 'barber-1', name: 'Rafael', telegramId: '101' }, barbershop: { id: 'shop-1', name: 'Central', timezone: 'America/Sao_Paulo' } },
+    { userId: 'barber-1', role: 'BARBER', notificationTypes: ['NEW_APPOINTMENT', 'CANCELLATION', 'RESCHEDULE', 'NO_SHOW', 'CLIENT_ARRIVED', 'DAILY_SUMMARY'], dailySummaryTime: '07:00', user: { id: 'barber-1', name: 'Rafael', telegramId: '101' }, barbershop: { id: 'shop-1', name: 'Central', timezone: 'America/Sao_Paulo' } },
     { userId: 'owner-1', role: 'OWNER', notificationTypes: ['CANCELLATION', 'DAILY_SUMMARY'], dailySummaryTime: '07:00', user: { id: 'owner-1', name: 'Dona Ana', telegramId: '102' }, barbershop: { id: 'shop-1', name: 'Central', timezone: 'America/Sao_Paulo' } },
     { userId: 'barber-2', role: 'BARBER', notificationTypes: ['NEW_APPOINTMENT'], dailySummaryTime: '07:00', user: { id: 'barber-2', name: 'Caio', telegramId: null }, barbershop: { id: 'shop-1', name: 'Central', timezone: 'America/Sao_Paulo' } },
   ]
@@ -52,6 +52,7 @@ describe('staff notification persistence and delivery', () => {
     ['NEW_APPOINTMENT', 'staff:new-appointment'],
     ['RESCHEDULE', 'staff:reschedule'],
     ['NO_SHOW', 'staff:no-show'],
+    ['CLIENT_ARRIVED', 'staff:client-arrived'],
   ] as const) {
     it(`queues ${type} for the responsible barber`, async () => {
       const { database, reminders } = fakeDatabase()
@@ -62,6 +63,10 @@ describe('staff notification persistence and delivery', () => {
         ...(type === 'RESCHEDULE' ? { previousScheduledAt: new Date('2026-08-10T11:00:00.000Z') } : {}),
       }, { database, now, eventId: `event-${type}` })
       assert.deepEqual(reminders.map((item) => [item.recipientId, item.kind]), [['barber-1', kind]])
+      if (type === 'CLIENT_ARRIVED') {
+        assert.equal((reminders[0]?.availableAt as Date).getTime(), now.getTime())
+        assert.match(String(reminders[0]?.message), /Cliente chegou: Marina/)
+      }
     })
   }
 

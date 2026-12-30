@@ -296,7 +296,7 @@ export async function enqueueStaffAppointmentNotification(
           channel: 'telegram',
           deduplicationKey: `staff:${eventId}:${recipient.userId}:${event.type}`,
           message: staffEventMessage(event),
-          availableAt: new Date(now.getTime() + 2 * 60_000),
+          availableAt: event.type === 'CLIENT_ARRIVED' ? now : new Date(now.getTime() + 2 * 60_000),
           sentAt: now,
           deliveredOk: false,
         },
@@ -512,6 +512,7 @@ function staffKind(type: Exclude<StaffNotificationType, 'DAILY_SUMMARY'>): strin
     CANCELLATION: 'cancellation',
     RESCHEDULE: 'reschedule',
     NO_SHOW: 'no-show',
+    CLIENT_ARRIVED: 'client-arrived',
   } as const)[type]
 }
 
@@ -520,6 +521,7 @@ function staffEventMessage(event: StaffAppointmentEvent): string {
   if (event.type === 'NEW_APPOINTMENT') return `Novo agendamento: ${event.customerName} · ${event.serviceName} · ${time}.`
   if (event.type === 'CANCELLATION') return `Cancelamento: ${event.customerName} · ${event.serviceName} · ${time}.`
   if (event.type === 'NO_SHOW') return `Falta registrada: ${event.customerName} · ${event.serviceName} · ${time}.`
+  if (event.type === 'CLIENT_ARRIVED') return `🔔 Cliente chegou: ${event.customerName} · ${event.serviceName} · ${time}. Aguardando no salão!`
   const previous = event.previousScheduledAt ? formatAppointmentTime(event.previousScheduledAt, event.timezone) : 'horário anterior'
   return `Remarcação: ${event.customerName} · ${event.serviceName} · saiu de ${previous} e entrou em ${time}.`
 }

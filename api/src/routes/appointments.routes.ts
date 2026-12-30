@@ -784,6 +784,62 @@ router.patch('/:id', async (req, res) => {
   res.json(publicAppointment(updated))
 })
 
+router.post('/:id/arrive', async (req, res) => {
+  const user = req.user as SessionUser
+  const barbershop = req.barbershop!
+  const id = z.string().uuid().parse(req.params.id)
+
+  const appointment = await prisma.appointment.findFirst({
+    where: { id, barbershopId: barbershop.id },
+    include: includeRelations,
+  })
+  if (!appointment) {
+    res.status(404).json({ message: 'Agendamento não encontrado' })
+    return
+  }
+
+  const ownsAppointment = appointment.userId === user.id
+  const membership = user.role === 'CUSTOMER' ? null : await prisma.membership.findUnique({
+    where: { barbershopId_userId: { barbershopId: barbershop.id, userId: user.id } },
+  })
+  const isStaff = Boolean(membership)
+  if (!ownsAppointment && !isStaff) {
+    res.status(403).json({ message: 'Ação não permitida' })
+    return
+  }
+
+  if (!['PENDING', 'CONFIRMED'].includes(appointment.status)) {
+    res.status(409).json({ message: 'Este agendamento não aceita registro de chegada' })
+    return
+  }
+
+  if (appointment.arrivedAt) {
+    res.json(publicAppointment(appointment))
+    return
+  }
+
+  const updated = await prisma.appointment.update({
+    where: { id: appointment.id },
+    data: { arrivedAt: new Date() },
+    include: includeRelations,
+  })
+
+  await queueStaffNotificationSafely({
+    type: 'CLIENT_ARRIVED',
+    actorId: user.id,
+    appointmentId: updated.id,
+    barberId: updated.barberId,
+    barbershopId: barbershop.id,
+    barbershopName: barbershop.name,
+    timezone: barbershop.timezone,
+    customerName: updated.user.name,
+    serviceName: updated.service.name,
+    scheduledAt: updated.scheduledAt,
+  })
+
+  res.json(publicAppointment(updated))
+})
+
 function cancellationRole(user: SessionUser, membershipRole: string | undefined): CancellationRole {
   if (user.role === 'CUSTOMER') return 'CUSTOMER'
   return membershipRole === 'OWNER' || membershipRole === 'ADMIN' ? membershipRole : 'BARBER'
@@ -809,6 +865,7 @@ function publicAppointment(appointment: {
   paymentAmountCents: number
   commissionCents: number
   customerConfirmedAt?: Date | null
+  arrivedAt?: Date | null
   user: { id: string; name: string; email: string | null; phone?: string | null; role: string }
   barber: { id: string; name: string; email: string | null; role: string }
   service: { id: string; name: string; duration: number; priceCents: number }
@@ -859,6 +916,7 @@ function publicAppointment(appointment: {
     })),
     cancellation: appointment.cancellation ?? null,
     clientConfirmed: Boolean(appointment.customerConfirmedAt),
+    arrivedAt: appointment.arrivedAt ?? null,
     depositRetained: appointment.status === 'NO_SHOW' && appointment.paymentStatus === 'APPROVED',
   }
 }
